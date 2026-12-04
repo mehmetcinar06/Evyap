@@ -273,16 +273,18 @@ function renderHome(){
   $('#p-home').innerHTML='<div class="home-hero"><img src="evyap-premium.png" alt="EVYAP Likit premium logo ve amber şişe"><div class="home-hero-caption">KARIŞIMINI KEŞFET</div></div><div class="home-brand"><div><div class="eyebrow">EVYAP LİKİT • PREMIUM</div><h2>Hoş geldin</h2><p class="mu">Karışımlarını yönet</p></div></div>'
    +'<div class="stats"><div class="stat"><b>'+count+'</b><span>Tariflerim</span></div><div class="stat"><b>'+active+'</b><span>Demleniyor</span></div><div class="stat"><b>'+stock.length+'</b><span>Stok kalemi</span></div></div>'
    +'<h3 class="section-title">Hızlı erişim</h3><div class="home-grid">'
-   +'<button class="home-card primary-card" onclick="A.go(\'calc\')"><span class="home-icon">⚗</span><b>Hesaplayıcı</b><small>Adım adım karışım oluştur</small></button>'
-   +'<button class="home-card" onclick="A.go(\'coll\')"><span class="home-icon">▤</span><b>Koleksiyon</b><small>Tariflerini keşfet</small></button>'
-   +'<button class="home-card" onclick="A.go(\'steep\')"><span class="home-icon">◷</span><b>Demlenme takibi</b><small>Süreleri ve durumları izle</small></button>'
-   +'<button class="home-card" onclick="A.go(\'stock\')"><span class="home-icon">▣</span><b>Stok yönetimi</b><small>Aroma ve bazlarını yönet</small></button>'
+   +'<button class="home-card primary-card" onclick="A.go(\'calc\')"><span class="home-icon"><img src="ui/icon-calculator.svg" alt=""></span><b>Hesaplayıcı</b><small>Adım adım karışım oluştur</small></button>'
+   +'<button class="home-card" onclick="A.go(\'coll\')"><span class="home-icon"><img src="ui/icon-recipes.svg" alt=""></span><b>Koleksiyon</b><small>Tariflerini keşfet</small></button>'
+   +'<button class="home-card" onclick="A.go(\'steep\')"><span class="home-icon"><img src="ui/icon-steep.svg" alt=""></span><b>Demlenme takibi</b><small>Süreleri ve durumları izle</small></button>'
+   +'<button class="home-card" onclick="A.go(\'stock\')"><span class="home-icon"><img src="ui/icon-stock.svg" alt=""></span><b>Stok yönetimi</b><small>Aroma ve bazlarını yönet</small></button>'
    +'</div>'+(low?'<div class="warn">Dikkat: '+low+' stok kalemi azalıyor.</div>':'')
    +'<div class="card home-tip"><b>İpucu</b><p class="mu">Hesaplayıcıda Hacim ve Tartım sekmeleri arasında geçiş yapabilir, gram değerlerini adım adım takip edebilirsin.</p></div>';
 }
 /* ---------- pages ---------- */
 function showPage(n){
   ['home','calc','coll','steep','stock'].forEach(p=>{const e=$('#p-'+p);if(e)e.classList.toggle('hidden',p!==n);});
+  const nav=$('#bottom-nav');
+  if(nav){nav.classList.remove('hidden');nav.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===n));}
   closeSheet();window.scrollTo(0,0);
   if(n==='home')renderHome();else if(n==='calc')renderCalc();else if(n==='coll')renderColl();else if(n==='steep')renderSteep();else if(n==='stock')renderStock();
 }
@@ -291,8 +293,8 @@ function showPage(n){
 window.showPage=showPage;window.openFromSite=openFromSite;
 window.A={
   close:closeSheet,yes:function(){const f=askCb;askCb=null;closeSheet();if(f)f();},
-  enter:function(){const w=$('#welcome');if(w)w.classList.add('hidden');if(window.Android&&Android.showNavigation)Android.showNavigation();showPage('home');},
-  go:function(n){const map={coll:1,steep:3,stock:4};if(window.Android&&map[n]!=null)Android.tab(map[n]);else showPage(n);},
+  enter:function(){const w=$('#welcome');if(w)w.classList.add('hidden');showPage('home');},
+  go:function(n){showPage(n);},
   step:function(d){readCfg();calcStep=Math.max(0,Math.min(2,calcStep+d));renderCalc();},
   mode:function(m){readCfg();calcMode=m;renderCalc();},
   slide:function(k,v){const e=$('#c-'+k);if(e)e.value=v;readCfg();renderRes();},

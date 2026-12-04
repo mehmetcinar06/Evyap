@@ -128,14 +128,41 @@ table td{border-color:#3a4556}
 .weigh-row.selected{background:linear-gradient(90deg,#60451d66,#ffb0200b);border:1px solid #805d26}
 @media(max-width:380px){.home-hero img{height:150px}.home-card{min-height:136px}}
 
+
+/* EVYAP PREMIUM NAV + VISUAL ASSETS */
+.page{padding-bottom:112px}
+.welcome{background:radial-gradient(ellipse at 50% 38%,#33230f 0%,#100d09 48%,#050506 100%)}
+.welcome-logo{position:relative;width:min(88vw,390px);height:auto;max-height:46vh;object-fit:contain;border-radius:26px;box-shadow:0 16px 48px #000a,0 0 34px #e99b2022}
+.welcome-mark{display:none}
+.bottom-nav{position:fixed;z-index:8;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:7px 5px;background:linear-gradient(145deg,#1c1a17f5,#0b0c0ff5);border:1px solid #70501f;border-radius:19px;box-shadow:0 10px 32px #000a,0 0 20px #d28b2518;backdrop-filter:blur(14px)}
+.bottom-nav.hidden{display:none!important}
+.bottom-nav button{min-width:0;min-height:52px;padding:5px 2px;border:0;background:transparent;color:#a9a39a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px}
+.bottom-nav button span{font-size:21px;line-height:1.15;color:#d5a24c}
+.bottom-nav button small{font-size:9px;white-space:nowrap}
+.bottom-nav button.active{background:linear-gradient(145deg,#493316,#251b0e);color:#ffe4ad;box-shadow:inset 0 0 0 1px #9a6d2a}
+.bottom-nav button.active span{color:#ffd06b;text-shadow:0 0 12px #ffb52e77}
+.home-card{position:relative;overflow:hidden}
+.home-icon{width:48px;height:48px;display:grid;place-items:center;margin-bottom:12px;border-radius:15px;background:linear-gradient(145deg,#382a17,#17191d);border:1px solid #8a632b;box-shadow:0 5px 18px #0005}
+.home-icon img{width:34px;height:34px;object-fit:contain;display:block}
+.home-card:after{content:"";position:absolute;width:95px;height:95px;right:-38px;bottom:-42px;border:1px solid #d29b3b20;border-radius:50%;box-shadow:0 0 0 12px #d29b3b08,0 0 0 25px #d29b3b05;pointer-events:none}
+.home-card b,.home-card small{position:relative;z-index:1}
+@media(max-width:380px){.bottom-nav{left:6px;right:6px;padding:5px 3px}.bottom-nav button small{font-size:8px}.welcome-logo{width:90vw}}
+
 </style></head><body>
 <div id="toast"></div>
-<div id="welcome" class="welcome"><div class="welcome-glow"></div><div class="welcome-mark">◆</div><div class="welcome-name">EVYAP <b>LİKİT</b></div><p>Karışımını keşfet.</p><div class="welcome-wave"></div><button class="welcome-start" onclick="A.enter()">BAŞLA <span>→</span></button></div>
+<div id="welcome" class="welcome"><div class="welcome-glow"></div><img class="welcome-logo" src="evyap-premium.png" alt="EVYAP Likit"><div class="welcome-name">EVYAP <b>LİKİT</b></div><p>Karışımını keşfet.</p><div class="welcome-wave"></div><button class="welcome-start" onclick="A.enter()">BAŞLA <span>→</span></button></div>
 <section id="p-home" class="page hidden"></section>
 <section id="p-calc" class="page"></section>
 <section id="p-coll" class="page hidden"></section>
 <section id="p-steep" class="page hidden"></section>
 <section id="p-stock" class="page hidden"></section>
+<nav id="bottom-nav" class="bottom-nav hidden" aria-label="Ana gezinme">
+<button data-page="home" onclick="showPage('home')"><span>⌂</span><small>Ana sayfa</small></button>
+<button data-page="calc" onclick="showPage('calc')"><span>⚗</span><small>Hesapla</small></button>
+<button data-page="coll" onclick="showPage('coll')"><span>▤</span><small>Tarifler</small></button>
+<button data-page="steep" onclick="showPage('steep')"><span>◷</span><small>Demlenme</small></button>
+<button data-page="stock" onclick="showPage('stock')"><span>▣</span><small>Stok</small></button>
+</nav>
 <div id="modal" class="modal hidden" onclick="if(event.target===this)A.back()"><div class="sheet" id="sheet"></div></div>
 <script src="seed.js"></script>
 <script src="app.js"></script>
