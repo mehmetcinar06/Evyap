@@ -284,7 +284,7 @@ function renderHome(){
 function showPage(n){
   ['home','calc','coll','steep','stock'].forEach(p=>{const e=$('#p-'+p);if(e)e.classList.toggle('hidden',p!==n);});
   const nav=$('#bottom-nav');
-  if(nav){nav.classList.remove('hidden');nav.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===n));}
+  if(nav){nav.classList.remove('hidden');nav.style.setProperty('display','grid','important');nav.style.setProperty('position','fixed','important');nav.style.setProperty('z-index','9999','important');nav.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===n));}
   closeSheet();window.scrollTo(0,0);
   if(n==='home')renderHome();else if(n==='calc')renderCalc();else if(n==='coll')renderColl();else if(n==='steep')renderSteep();else if(n==='stock')renderStock();
 }

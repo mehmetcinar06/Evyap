@@ -196,6 +196,38 @@ table td{border-color:#4b3920}.warn{border:1px solid #87601f;background:linear-g
 @media(max-height:760px){.welcome-logo{max-height:35vh}.welcome-name{font-size:24px}.welcome-start{height:53px}.home-hero{height:132px}}
 @media(max-width:380px){.page{padding-left:11px;padding-right:11px}.home-card{min-height:108px;padding:10px}.home-hero{height:128px}.stats{gap:5px}.stat span{font-size:9px}.bottom-nav{left:6px;right:6px;padding:5px 3px}.bottom-nav button small{font-size:8px}.welcome-logo{width:90vw}}
 
+
+/* EVYAP PREMIUM V2 — fixed navigation and visual atmosphere */
+html,body{min-height:100%;background:#030303!important;color:#fff0d2;overflow-x:hidden}
+body{background:radial-gradient(ellipse at 50% 0%,#261605 0%,#0a0806 42%,#020202 100%) fixed!important}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(180deg,#03030366,#030303d9 48%,#030303a8),url("ui/premium-atmosphere.png");background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.34}
+.page{position:relative;z-index:1;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;background:transparent!important}
+#bottom-nav{position:fixed!important;display:grid!important;z-index:9999!important;left:10px!important;right:10px!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;padding:7px 5px!important;background:linear-gradient(180deg,rgba(24,17,9,.97),rgba(5,5,5,.98))!important;border:1px solid #a87527!important;border-radius:19px!important;box-shadow:0 8px 34px #000e,0 0 22px #f0a51d2b!important;backdrop-filter:blur(16px)}
+#bottom-nav.hidden{display:none!important}
+#bottom-nav button{min-width:0!important;min-height:53px!important;padding:5px 2px!important;border:0!important;background:transparent!important;color:#a99a7f!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;border-radius:12px!important}
+#bottom-nav button span{font-size:22px!important;line-height:1.1!important;color:#d9a447!important}
+#bottom-nav button small{font-size:9px!important;color:inherit!important}
+#bottom-nav button.active{background:linear-gradient(145deg,#67430f,#211506)!important;color:#ffe2a0!important;box-shadow:inset 0 0 0 1px #d99a31,0 0 16px #f4a51c36!important}
+#bottom-nav button.active span{color:#ffd36e!important;text-shadow:0 0 12px #ffb52e99}
+.home-hero{height:clamp(145px,23vh,190px)!important;background:#100a04 url("ui/premium-atmosphere.png") center 19%/cover no-repeat!important;border:1px solid #d0922d!important;box-shadow:0 0 0 1px #f7b83a22,0 12px 35px #000c,0 0 28px #ffb52e2b!important}
+.home-hero img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 35%!important;opacity:.84!important;mix-blend-mode:screen}
+.home-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050403bb,#05040318 80%),linear-gradient(0deg,#050403aa,transparent 55%)!important;pointer-events:none}
+.card,.rc,.home-card,.stat{background:linear-gradient(145deg,rgba(45,29,10,.88),rgba(10,9,7,.94) 58%,rgba(28,18,7,.92))!important;border:1px solid #96651f!important;box-shadow:inset 0 1px 0 #ffe5a51a,inset 0 0 24px #ffb52e0b,0 10px 26px #0009!important}
+.home-card{min-height:clamp(112px,17vh,145px)!important;border-radius:19px!important;overflow:hidden}
+.home-card.primary-card{border-color:#ffc44e!important;box-shadow:inset 0 0 22px #ffb52e19,0 0 0 1px #ffb52e44,0 0 24px #ffb52e24!important}
+.home-icon{background:linear-gradient(145deg,#4b310e,#0c0905)!important;border:1px solid #bd852b!important;box-shadow:0 0 18px #ffb52e2b!important}
+.stats .stat{background:linear-gradient(145deg,#261a0b,#090807)!important}
+.stats .stat b{color:#ffc34d!important;text-shadow:0 0 18px #ffb52e66}
+input,select,textarea{background:linear-gradient(145deg,#1b1309,#090807)!important;border-color:#8c6022!important;color:#fff0d0!important}
+.card h3,.section-title{color:#ffd477!important}
+button.p,.chip.on,.seg button.active{background:linear-gradient(110deg,#ffe6a6,#ffc34c 48%,#e99508)!important;color:#211505!important;border-color:#ffca59!important;box-shadow:0 5px 20px #f7a91e3b,inset 0 1px 0 #fff8!important}
+.weight-focus,.weight-card{background:radial-gradient(ellipse at 50% 0%,#3b260d,#0b0906 74%)!important;border:1px solid #c18a2d!important;box-shadow:inset 0 0 30px #ffb52e13,0 0 25px #ffb52e15!important}
+.weight-number{color:#ffc34d!important;text-shadow:0 0 24px #ffb52e77!important}
+.weight-progress div{background:linear-gradient(90deg,#df8d05,#ffc34d,#fff0b4)!important}
+.welcome{background:#030303 url("ui/premium-atmosphere.png") center/cover no-repeat!important}
+@media(max-height:760px){.home-hero{height:132px!important}.home-card{min-height:108px!important}}
+@media(max-width:380px){#bottom-nav{left:6px!important;right:6px!important}.home-card{padding:10px!important}}
+
 </style></head><body>
 <div id="toast"></div>
 <div id="welcome" class="welcome"><div class="welcome-glow"></div><img class="welcome-logo" src="evyap-premium.png" alt="EVYAP Likit"><div class="welcome-name">EVYAP <b>LİKİT</b></div><p>Karışımını keşfet.</p><div class="welcome-wave"></div><button class="welcome-start" onclick="A.enter()">BAŞLA <span>→</span></button></div>
