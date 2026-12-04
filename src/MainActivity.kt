@@ -69,7 +69,7 @@ class MainActivity : Activity() {
         window.navigationBarColor = Color.parseColor("#171A21")
 
         sites["ELR"] = "https://e-liquid-recipes.com/"
-        sites["ATF"] = "https://alltheflavors.com/recipes"
+        sites["ATF"] = "https://alltheflavors.com/recipes?sort_order=rating"
         sites["Reddit"] = "https://old.reddit.com/r/DIY_eJuice/"
         sites["DIYorDIE"] = "https://diyordievaping.com/"
         loadCustomSites()
@@ -133,6 +133,9 @@ class MainActivity : Activity() {
         site.settings.displayZoomControls = false
         site.settings.loadWithOverviewMode = true
         site.settings.useWideViewPort = true
+        // Bazi siteler "wv" (WebView) isaretli tarayiciyi engelliyor: normal Chrome gibi gorun.
+        site.settings.userAgentString = site.settings.userAgentString.replace("; wv", "").replace("Version/4.0 ", "")
+        site.settings.javaScriptCanOpenWindowsAutomatically = true
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(site, true)
         site.webViewClient = object : WebViewClient() {
