@@ -26,5 +26,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp build/outputs/apk/debug/app-debug.apk EvyapLikit.apk
+          cp build/outputs/apk/debug/*.apk EvyapLikit.apk
           gh release create "v${{ github.run_number }}" EvyapLikit.apk --title "EVYAP Likit v${{ github.run_number }}" --notes "EvyapLikit.apk dosyasini indirip kur."
