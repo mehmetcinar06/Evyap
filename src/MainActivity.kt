@@ -8,7 +8,9 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.os.Message
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -25,7 +27,6 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import android.window.OnBackInvokedDispatcher
-import androidx.core.os.BuildCompat
 
 private const val EXTRACT_JS = """
 (function(){
@@ -74,8 +75,7 @@ class MainActivity : Activity() {
 
         buildUi()
 
-        // DÜZELTME 3: modern geri tuşu API'si
-        if (BuildCompat.isAtLeastT()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(
                 OnBackInvokedDispatcher.PRIORITY_DEFAULT
             ) { handleBack() }
@@ -143,8 +143,7 @@ class MainActivity : Activity() {
                 progress.progress = newProgress
                 progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
             }
-            // DÜZELTME 1: target=_blank artık ölü değil — aynı WebView'de aç
-            override fun onCreateWindow(view: WebView?, isDialog: Boolean, isUserGesture: Boolean, resultMsg: android.os.Message?): Boolean {
+            override fun onCreateWindow(view: WebView?, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message?): Boolean {
                 val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
                 transport.webView = view
                 resultMsg.sendToTarget()
@@ -176,16 +175,20 @@ class MainActivity : Activity() {
     private fun buildChips() {
         chipRow.removeAllViews()
         val custom = prefs.getString("customSites", "") ?: ""
-        for ((name, _) in sites) {
+        for ((name, url) in sites) {
             val c = smallBtn(name, name == currentSite) { openSite(name) }
-            // DÜZELTME 4: uzun bas = özel siteyi sil
-            if (custom.contains(sites[name] ?: "")) {
+            if (custom.contains(url)) {
                 c.setOnLongClickListener {
+                    val targetUrl = sites[name]
                     AlertDialog.Builder(this)
                         .setTitle("'$name' silinsin mi?")
                         .setPositiveButton("Sil") { _, _ ->
                             sites.remove(name)
-                            prefs.edit().putString("customSites", custom.split("\n").filter { it.trim().isNotEmpty() && it.trim() != sites[name] }.joinToString("\n")).apply()
+                            val updated = custom.split("\n")
+                                .map { it.trim() }
+                                .filter { it.isNotEmpty() && it != targetUrl }
+                                .joinToString("\n")
+                            prefs.edit().putString("customSites", updated).apply()
                             buildChips()
                         }
                         .setNegativeButton("Vazgeç", null)
@@ -241,7 +244,7 @@ class MainActivity : Activity() {
             .setPositiveButton("Ekle") { _, _ ->
                 var u = input.text.toString().trim()
                 if (u.isNotEmpty()) {
-                    if (!u.startsWith("http")) u = "https://" + u
+                    if (!u.startsWith("http")) u = "https://$u"
                     val host = u.removePrefix("https://").removePrefix("http://").removePrefix("www.").substringBefore("/")
                     sites[host] = u
                     val saved = prefs.getString("customSites", "") ?: ""
@@ -276,13 +279,16 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        // DÜZELTME 3: Android 13+ üstteki callback'i kullanır; eskiler buradan
-        if (!BuildCompat.isAtLeastT()) handleBack() else super.onBackPressed()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            handleBack()
+        } else {
+            super.onBackPressed()
+        }
     }
 
     inner class Bridge {
-        @JavascriptInterface fun load(key: String): String = prefs.getString("d_" + key, "") ?: ""
-        @JavascriptInterface fun save(key: String, value: String) { prefs.edit().putString("d_" + key, value).apply() }
+        @JavascriptInterface fun load(key: String): String = prefs.getString("d_$key", "") ?: ""
+        @JavascriptInterface fun save(key: String, value: String) { prefs.edit().putString("d_$key", value).apply() }
         @JavascriptInterface fun copy(text: String) {
             runOnUiThread {
                 val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -293,3 +299,4 @@ class MainActivity : Activity() {
         @JavascriptInterface fun showSites() { runOnUiThread { showSites() } }
     }
 }
+a
