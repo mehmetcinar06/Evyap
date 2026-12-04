@@ -270,7 +270,7 @@ function stockSave(id){
 function renderHome(){
   const count=recipes.length, active=steep.filter(s=>{const end=new Date(pdate(s.start).getTime());end.setDate(end.getDate()+num(s.days));return end>=today();}).length;
   const low=stock.filter(s=>s.vol>0&&s.left/s.vol<0.2).length;
-  $('#p-home').innerHTML='<div class="home-brand"><div class="drop-logo">◆</div><div><div class="eyebrow">EVYAP LİKİT</div><h2>Hoş geldin</h2><p class="mu">Karışımlarını yönet</p></div></div>'
+  $('#p-home').innerHTML='<div class="home-hero"><img src="evyap-premium.png" alt="EVYAP Likit premium logo ve amber şişe"><div class="home-hero-caption">KARIŞIMINI KEŞFET</div></div><div class="home-brand"><div><div class="eyebrow">EVYAP LİKİT • PREMIUM</div><h2>Hoş geldin</h2><p class="mu">Karışımlarını yönet</p></div></div>'
    +'<div class="stats"><div class="stat"><b>'+count+'</b><span>Tariflerim</span></div><div class="stat"><b>'+active+'</b><span>Demleniyor</span></div><div class="stat"><b>'+stock.length+'</b><span>Stok kalemi</span></div></div>'
    +'<h3 class="section-title">Hızlı erişim</h3><div class="home-grid">'
    +'<button class="home-card primary-card" onclick="A.go(\'calc\')"><span class="home-icon">⚗</span><b>Hesaplayıcı</b><small>Adım adım karışım oluştur</small></button>'
