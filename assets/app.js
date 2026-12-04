@@ -146,7 +146,7 @@ function srcFromHost(h){h=String(h||'').toLowerCase();
 const SRC=['ELR','ATF','Reddit','DIYorDIE','Manuel','Diğer'];
 let F={q:'',src:'all'};
 function renderColl(){
-  $('#p-coll').innerHTML='<h2>📚 Koleksiyonum <span class="mu" id="k-cnt"></span></h2><div class="row"><input id="k-q" placeholder="Ara (ad, aroma, kategori)…" value="'+esc(F.q)+'" oninput="A.q(this.value)"><button class="p" style="flex:0 0 auto" onclick="A.edit()">+ Yeni</button></div><div class="chips" id="k-chips"></div><div id="k-list"></div>';
+  $('#p-coll').innerHTML='<div class="screen-head"><div class="eyebrow">EVYAP LİKİT • TARİF ARŞİVİ</div><h2>Koleksiyonum <span class="mu" id="k-cnt"></span></h2><p class="mu">Favori karışımlarını keşfet ve yönet</p></div><div class="row"><input id="k-q" placeholder="Ara (ad, aroma, kategori)…" value="'+esc(F.q)+'" oninput="A.q(this.value)"><button class="p" style="flex:0 0 auto" onclick="A.edit()">+ Yeni</button></div><div class="chips" id="k-chips"></div><div id="k-list"></div>';
   renderChips();renderList();
 }
 function renderChips(){
@@ -219,7 +219,7 @@ function openFromSite(json){
 /* ---------- steeping ---------- */
 function renderSteep(){
   const items=steep.map(s=>{const rd=new Date(pdate(s.start).getTime());rd.setDate(rd.getDate()+num(s.days));return {s:s,rd:rd,left:Math.round((rd-today())/864e5)};}).sort((a,b)=>a.rd-b.rd);
-  $('#p-steep').innerHTML='<h2>⏳ Demlenme Takibi</h2><div class="row"><button class="p" onclick="A.steepEdit()">+ Yeni şişe</button></div>'
+  $('#p-steep').innerHTML='<div class="screen-head"><div class="eyebrow">EVYAP LİKİT • SÜREÇ TAKİBİ</div><h2>Demlenme Takibi</h2><p class="mu">Şişelerini ve hedef sürelerini takip et</p></div><div class="row"><button class="p" onclick="A.steepEdit()">＋ Yeni şişe</button></div>'
    +(items.length?items.map(x=>{const s=x.s,ready=x.left<=0;
      return '<div class="rc" onclick="A.steepEdit(\''+esc(s.id)+'\')"><div class="t">#'+esc(s.no)+' '+esc(s.recipe)+' <span class="'+(ready?'ok':'bad')+'" style="float:right">'+(ready?'HAZIR ✅':x.left+' gün kaldı')+'</span></div><div class="m">'+esc(s.vgpg||'')+' · '+fmt(s.ml,0)+' ml · Başlangıç '+esc(s.start)+' → '+dstr(x.rd)+' ('+esc(s.days)+' gün)</div>'+(s.note?'<div class="m">'+esc(s.note)+'</div>':'')+'</div>';}).join(''):'<p class="mu">Henüz şişe yok.</p>');
 }
@@ -244,7 +244,7 @@ function steepSave(id){
 /* ---------- stock ---------- */
 function renderStock(){
   const val=stock.reduce((a,s)=>a+(s.vol>0?s.left*unitCost(s):0),0);
-  $('#p-stock').innerHTML='<h2>📦 Maliyet & Stok</h2><div class="row"><button class="p" onclick="A.stockEdit()">+ Malzeme</button></div><p class="mu">Kalan stok değeri: <b>'+fmt(val)+' TL</b></p>'
+  $('#p-stock').innerHTML='<div class="screen-head"><div class="eyebrow">EVYAP LİKİT • ENVANTER</div><h2>Maliyet & Stok</h2><p class="mu">Aroma ve bazlarını tek yerden yönet</p></div><div class="row"><button class="p" onclick="A.stockEdit()">＋ Malzeme ekle</button></div><div class="card stock-summary"><span class="mu">Kalan stok değeri</span><h3>'+fmt(val)+' TL</h3><small class="mu">'+stock.length+' kayıtlı malzeme</small></div>'
    +(stock.length?stock.map(s=>{const low=s.vol>0&&s.left/s.vol<0.2;
      return '<div class="rc" onclick="A.stockEdit(\''+esc(s.id)+'\')"><div class="t">'+esc(s.name)+' <span class="'+(low?'bad':'ok')+'" style="float:right">'+fmt(s.left,0)+' ml</span></div><div class="m"><span class="b">'+esc(s.type)+'</span>'+fmt(s.price)+' TL / '+fmt(s.vol,0)+' ml · '+fmt(unitCost(s),3)+' TL/ml'+(s.note?' · '+esc(s.note):'')+'</div></div>';}).join(''):'<p class="mu">Malzeme yok.</p>')
    +'<h3 style="margin-top:16px">Yedek</h3><div class="row"><button onclick="A.backup()">📋 Yedeği kopyala</button><button onclick="A.restore()">♻️ Yedekten geri yükle</button></div><p class="mu">Uygulamayı silersen veriler gider. Yedeği bir yere (Notlar, Keep) yapıştırıp sakla.</p>';
@@ -270,7 +270,7 @@ function stockSave(id){
 function renderHome(){
   const count=recipes.length, active=steep.filter(s=>{const end=new Date(pdate(s.start).getTime());end.setDate(end.getDate()+num(s.days));return end>=today();}).length;
   const low=stock.filter(s=>s.vol>0&&s.left/s.vol<0.2).length;
-  $('#p-home').innerHTML='<div class="home-hero"><img src="evyap-premium.png" alt="EVYAP Likit premium logo ve amber şişe"><div class="home-hero-caption">KARIŞIMINI KEŞFET</div></div><div class="home-brand"><div><div class="eyebrow">EVYAP LİKİT • PREMIUM</div><h2>Hoş geldin</h2><p class="mu">Karışımlarını yönet</p></div></div>'
+  $('#p-home').innerHTML='<div class="home-hero"><div class="home-hero-caption">KARIŞIMINI KEŞFET</div></div><div class="home-brand"><div><div class="eyebrow">EVYAP LİKİT • PREMIUM</div><h2>Hoş geldin</h2><p class="mu">Karışımlarını yönet</p></div></div>'
    +'<div class="stats"><div class="stat"><b>'+count+'</b><span>Tariflerim</span></div><div class="stat"><b>'+active+'</b><span>Demleniyor</span></div><div class="stat"><b>'+stock.length+'</b><span>Stok kalemi</span></div></div>'
    +'<h3 class="section-title">Hızlı erişim</h3><div class="home-grid">'
    +'<button class="home-card primary-card" onclick="A.go(\'calc\')"><span class="home-icon"><img src="ui/icon-calculator.svg" alt=""></span><b>Hesaplayıcı</b><small>Adım adım karışım oluştur</small></button>'
@@ -284,7 +284,7 @@ function renderHome(){
 function showPage(n){
   ['home','calc','coll','steep','stock'].forEach(p=>{const e=$('#p-'+p);if(e)e.classList.toggle('hidden',p!==n);});
   const nav=$('#bottom-nav');
-  if(nav){nav.classList.remove('hidden');nav.style.setProperty('display','grid','important');nav.style.setProperty('position','fixed','important');nav.style.setProperty('z-index','9999','important');nav.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===n));}
+  if(nav){nav.classList.remove('hidden');nav.style.setProperty('display','grid','important');nav.style.setProperty('position','fixed','important');nav.style.setProperty('z-index','40','important');nav.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===n));}
   closeSheet();window.scrollTo(0,0);
   if(n==='home')renderHome();else if(n==='calc')renderCalc();else if(n==='coll')renderColl();else if(n==='steep')renderSteep();else if(n==='stock')renderStock();
 }
@@ -327,5 +327,5 @@ window.A={
   restore:function(){openSheet('<h2>Yedekten geri yükle</h2><p class="mu">Mevcut veriler üzerine yazılır.</p><textarea id="r-txt" placeholder="Yedek metnini yapıştır…"></textarea><div class="row"><button onclick="A.close()">İptal</button><button class="p" onclick="A.doRestore()">Geri yükle</button></div>');},
   doRestore:function(){try{const o=JSON.parse($('#r-txt').value);if(!Array.isArray(o.recipes))throw 0;recipes=o.recipes;stock=o.stock||[];steep=o.steep||[];saveAll();closeSheet();renderStock();toast('Geri yüklendi');}catch(e){toast('Yedek metni geçersiz');}}
 };
-showPage('home');
+renderHome();
 })();
