@@ -24,6 +24,8 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import android.window.OnBackInvokedDispatcher
+import androidx.core.os.BuildCompat
 
 private const val EXTRACT_JS = """
 (function(){
@@ -49,25 +51,20 @@ class MainActivity : Activity() {
     private lateinit var sitePanel: LinearLayout
     private lateinit var chipRow: LinearLayout
     private lateinit var progress: ProgressBar
-    private lateinit var bottomBar: LinearLayout
-    private val tabViews = ArrayList<TextView>()
-    private val tabPages = listOf("home", "coll", "site", "steep", "stock")
-    private val tabLabels = listOf("⌂\nAna Sayfa", "📚\nKoleksiyon", "🌐\nSiteler", "⏳\nDemlenme", "📦\nStok")
+    private var siteVisible = false
+    private var siteStarted = false
 
     private val sites = LinkedHashMap<String, String>()
     private val lastUrl = HashMap<String, String>()
     private var currentSite = "ELR"
-    private var currentTab = 0
-    private var pageReady = false
-    private var siteStarted = false
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("evyap", Context.MODE_PRIVATE)
-        window.statusBarColor = Color.parseColor("#090B10")
-        window.navigationBarColor = Color.parseColor("#171A21")
+        window.statusBarColor = Color.parseColor("#0A0908")
+        window.navigationBarColor = Color.parseColor("#0C0A07")
 
         sites["ELR"] = "https://e-liquid-recipes.com/"
         sites["ATF"] = "https://alltheflavors.com/recipes?sort_order=rating"
@@ -76,36 +73,35 @@ class MainActivity : Activity() {
         loadCustomSites()
 
         buildUi()
-        selectTab(0)
+
+        // DÜZELTME 3: modern geri tuşu API'si
+        if (BuildCompat.isAtLeastT()) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT
+            ) { handleBack() }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun buildUi() {
-        val root = LinearLayout(this)
-        root.orientation = LinearLayout.VERTICAL
-        root.setBackgroundColor(Color.parseColor("#0F1115"))
+        val root = FrameLayout(this)
+        root.setBackgroundColor(Color.parseColor("#0A0908"))
 
-        val content = FrameLayout(this)
-        root.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-
-        // --- uygulama arayuzu (yerel HTML) ---
+        // --- uygulama (yerel HTML) ---
         app = WebView(this)
-        app.setBackgroundColor(Color.parseColor("#090B10"))
+        app.setBackgroundColor(Color.parseColor("#0A0908"))
         app.settings.javaScriptEnabled = true
         app.settings.domStorageEnabled = true
         app.addJavascriptInterface(Bridge(), "Android")
-        app.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView?, url: String?) {
-                pageReady = true
-            }
-        }
+        app.webViewClient = WebViewClient()
         app.loadUrl("file:///android_asset/index.html")
-        content.addView(app, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(app, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
         // --- site paneli ---
         sitePanel = LinearLayout(this)
         sitePanel.orientation = LinearLayout.VERTICAL
-        sitePanel.setBackgroundColor(Color.parseColor("#090B10"))
+        sitePanel.setBackgroundColor(Color.parseColor("#0A0908"))
+        sitePanel.visibility = View.GONE
 
         val scroll = HorizontalScrollView(this)
         scroll.isHorizontalScrollBarEnabled = false
@@ -120,7 +116,9 @@ class MainActivity : Activity() {
         actions.setPadding(dp(6), dp(2), dp(6), dp(4))
         actions.addView(smallBtn("◀ Geri", false) { if (site.canGoBack()) site.goBack() }, weightParams())
         actions.addView(smallBtn("↻", false) { site.reload() }, weightParams())
-        actions.addView(smallBtn("💾 Reçeteyi Kaydet", true) { saveFromSite() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2.2f).apply { setMargins(dp(3), 0, dp(3), 0) })
+        actions.addView(smallBtn("✕ Uygulamaya Dön", false) { hideSites() }, weightParams())
+        actions.addView(smallBtn("💾 Reçeteyi Kaydet", true) { saveFromSite() },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2.2f).apply { setMargins(dp(3), 0, dp(3), 0) })
         sitePanel.addView(actions, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
@@ -134,11 +132,7 @@ class MainActivity : Activity() {
         site.settings.displayZoomControls = false
         site.settings.loadWithOverviewMode = true
         site.settings.useWideViewPort = true
-        // Bazi siteler "wv" (WebView) isaretli tarayiciyi engelliyor: normal Chrome gibi gorun.
         site.settings.userAgentString = site.settings.userAgentString.replace("; wv", "").replace("Version/4.0 ", "")
-        site.settings.javaScriptCanOpenWindowsAutomatically = true
-        site.settings.setSupportMultipleWindows(true)
-        site.settings.loadsImagesAutomatically = true
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(site, true)
         site.webViewClient = object : WebViewClient() {
@@ -149,27 +143,17 @@ class MainActivity : Activity() {
                 progress.progress = newProgress
                 progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
             }
+            // DÜZELTME 1: target=_blank artık ölü değil — aynı WebView'de aç
+            override fun onCreateWindow(view: WebView?, isDialog: Boolean, isUserGesture: Boolean, resultMsg: android.os.Message?): Boolean {
+                val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
+                transport.webView = view
+                resultMsg.sendToTarget()
+                return true
+            }
         }
         sitePanel.addView(site, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        content.addView(sitePanel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(sitePanel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         buildChips()
-
-        // --- alt menu ---
-        bottomBar = LinearLayout(this)
-        bottomBar.orientation = LinearLayout.HORIZONTAL
-        bottomBar.setBackgroundColor(Color.parseColor("#171A21"))
-        bottomBar.visibility = View.GONE
-        for (i in tabLabels.indices) {
-            val t = TextView(this)
-            t.text = tabLabels[i]
-            t.textSize = 11f
-            t.gravity = Gravity.CENTER
-            t.setPadding(0, dp(8), 0, dp(8))
-            t.setOnClickListener { selectTab(i) }
-            tabViews.add(t)
-            bottomBar.addView(t, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        }
-        root.addView(bottomBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         setContentView(root)
     }
@@ -183,16 +167,32 @@ class MainActivity : Activity() {
         t.textSize = 13f
         t.gravity = Gravity.CENTER
         t.setPadding(dp(10), dp(9), dp(10), dp(9))
-        t.setTextColor(if (primary) Color.parseColor("#111111") else Color.parseColor("#E8EAF0"))
-        t.setBackgroundColor(if (primary) Color.parseColor("#FFB020") else Color.parseColor("#242936"))
+        t.setTextColor(if (primary) Color.parseColor("#111111") else Color.parseColor("#F5E7C8"))
+        t.setBackgroundColor(if (primary) Color.parseColor("#FFB020") else Color.parseColor("#241A10"))
         t.setOnClickListener { onClick() }
         return t
     }
 
     private fun buildChips() {
         chipRow.removeAllViews()
+        val custom = prefs.getString("customSites", "") ?: ""
         for ((name, _) in sites) {
             val c = smallBtn(name, name == currentSite) { openSite(name) }
+            // DÜZELTME 4: uzun bas = özel siteyi sil
+            if (custom.contains(sites[name] ?: "")) {
+                c.setOnLongClickListener {
+                    AlertDialog.Builder(this)
+                        .setTitle("'$name' silinsin mi?")
+                        .setPositiveButton("Sil") { _, _ ->
+                            sites.remove(name)
+                            prefs.edit().putString("customSites", custom.split("\n").filter { it.trim().isNotEmpty() && it.trim() != sites[name] }.joinToString("\n")).apply()
+                            buildChips()
+                        }
+                        .setNegativeButton("Vazgeç", null)
+                        .show()
+                    true
+                }
+            }
             chipRow.addView(c, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(dp(3), 0, dp(3), 0) })
         }
         val add = smallBtn("＋ Site ekle", false) { addCustomSite() }
@@ -208,24 +208,17 @@ class MainActivity : Activity() {
         siteStarted = true
     }
 
-    private fun ensureSite() {
+    fun showSites() {
+        app.visibility = View.GONE
+        sitePanel.visibility = View.VISIBLE
+        siteVisible = true
         if (!siteStarted) openSite(currentSite)
     }
 
-    private fun selectTab(i: Int) {
-        currentTab = i
-        for (k in tabViews.indices) {
-            tabViews[k].setTextColor(if (k == i) Color.parseColor("#FFB020") else Color.parseColor("#8B93A7"))
-        }
-        if (i == 2) {
-            app.visibility = View.GONE
-            sitePanel.visibility = View.VISIBLE
-            ensureSite()
-        } else {
-            sitePanel.visibility = View.GONE
-            app.visibility = View.VISIBLE
-            if (pageReady) app.evaluateJavascript("showPage('" + tabPages[i] + "')", null)
-        }
+    fun hideSites() {
+        sitePanel.visibility = View.GONE
+        app.visibility = View.VISIBLE
+        siteVisible = false
     }
 
     private fun saveFromSite() {
@@ -233,7 +226,7 @@ class MainActivity : Activity() {
             if (res == null || res == "null") {
                 Toast.makeText(this, "Sayfa okunamadı", Toast.LENGTH_SHORT).show()
             } else {
-                selectTab(1)
+                hideSites()
                 app.evaluateJavascript("openFromSite(" + res + ")", null)
             }
         }
@@ -271,53 +264,32 @@ class MainActivity : Activity() {
         }
     }
 
-    @Suppress("DEPRECATION")
-    override fun onBackPressed() {
-        if (currentTab == 2) {
-            if (site.canGoBack()) site.goBack() else selectTab(0)
+    private fun handleBack() {
+        if (siteVisible) {
+            if (site.canGoBack()) site.goBack() else hideSites()
             return
         }
         app.evaluateJavascript("A.back()") { r ->
-            if (r != "true") {
-                if (currentTab != 0) selectTab(0) else finish()
-            }
+            if (r != "true") finish()
         }
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        // DÜZELTME 3: Android 13+ üstteki callback'i kullanır; eskiler buradan
+        if (!BuildCompat.isAtLeastT()) handleBack() else super.onBackPressed()
+    }
+
     inner class Bridge {
-        @JavascriptInterface
-        fun load(key: String): String = prefs.getString("d_" + key, "") ?: ""
-
-        @JavascriptInterface
-        fun save(key: String, value: String) {
-            prefs.edit().putString("d_" + key, value).apply()
-        }
-
-        @JavascriptInterface
-        fun copy(text: String) {
+        @JavascriptInterface fun load(key: String): String = prefs.getString("d_" + key, "") ?: ""
+        @JavascriptInterface fun save(key: String, value: String) { prefs.edit().putString("d_" + key, value).apply() }
+        @JavascriptInterface fun copy(text: String) {
             runOnUiThread {
                 val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("evyap", text))
             }
         }
-
-        @JavascriptInterface
-        fun openUrl(url: String) {
-            runOnUiThread {
-                selectTab(2)
-                siteStarted = true
-                site.loadUrl(url)
-            }
-        }
-
-        @JavascriptInterface
-        fun tab(i: Int) {
-            runOnUiThread { bottomBar.visibility = View.VISIBLE; selectTab(i) }
-        }
-
-        @JavascriptInterface
-        fun showNavigation() {
-            runOnUiThread { bottomBar.visibility = View.VISIBLE }
-        }
+        @JavascriptInterface fun openUrl(url: String) { runOnUiThread { showSites(); siteStarted = true; site.loadUrl(url) } }
+        @JavascriptInterface fun showSites() { runOnUiThread { showSites() } }
     }
 }
