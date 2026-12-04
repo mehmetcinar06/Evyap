@@ -95,7 +95,13 @@ class MainActivity : Activity() {
         app.addJavascriptInterface(Bridge(), "Android")
         app.webViewClient = WebViewClient()
         app.loadUrl("file:///android_asset/index.html")
-        root.addView(app, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(
+            app,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
 
         // --- site paneli ---
         sitePanel = LinearLayout(this)
@@ -109,7 +115,13 @@ class MainActivity : Activity() {
         chipRow.orientation = LinearLayout.HORIZONTAL
         chipRow.setPadding(dp(6), dp(6), dp(6), dp(2))
         scroll.addView(chipRow)
-        sitePanel.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        sitePanel.addView(
+            scroll,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
 
         val actions = LinearLayout(this)
         actions.orientation = LinearLayout.HORIZONTAL
@@ -117,13 +129,26 @@ class MainActivity : Activity() {
         actions.addView(smallBtn("◀ Geri", false) { if (site.canGoBack()) site.goBack() }, weightParams())
         actions.addView(smallBtn("↻", false) { site.reload() }, weightParams())
         actions.addView(smallBtn("✕ Uygulamaya Dön", false) { hideSites() }, weightParams())
-        actions.addView(smallBtn("💾 Reçeteyi Kaydet", true) { saveFromSite() },
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2.2f).apply { setMargins(dp(3), 0, dp(3), 0) })
-        sitePanel.addView(actions, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        actions.addView(
+            smallBtn("💾 Reçeteyi Kaydet", true) { saveFromSite() },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2.2f).apply {
+                setMargins(dp(3), 0, dp(3), 0)
+            }
+        )
+        sitePanel.addView(
+            actions,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
         progress.max = 100
-        sitePanel.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)))
+        sitePanel.addView(
+            progress,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3))
+        )
 
         site = WebView(this)
         site.settings.javaScriptEnabled = true
@@ -132,7 +157,9 @@ class MainActivity : Activity() {
         site.settings.displayZoomControls = false
         site.settings.loadWithOverviewMode = true
         site.settings.useWideViewPort = true
-        site.settings.userAgentString = site.settings.userAgentString.replace("; wv", "").replace("Version/4.0 ", "")
+        site.settings.userAgentString = site.settings.userAgentString
+            .replace("; wv", "")
+            .replace("Version/4.0 ", "")
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(site, true)
         site.webViewClient = object : WebViewClient() {
@@ -143,22 +170,39 @@ class MainActivity : Activity() {
                 progress.progress = newProgress
                 progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
             }
-            override fun onCreateWindow(view: WebView?, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message?): Boolean {
+
+            override fun onCreateWindow(
+                view: WebView?,
+                isDialog: Boolean,
+                isUserGesture: Boolean,
+                resultMsg: Message?
+            ): Boolean {
                 val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
                 transport.webView = view
                 resultMsg.sendToTarget()
                 return true
             }
         }
-        sitePanel.addView(site, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        root.addView(sitePanel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        sitePanel.addView(
+            site,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        )
+        root.addView(
+            sitePanel,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
         buildChips()
 
         setContentView(root)
     }
 
     private fun weightParams(): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) }
+        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            setMargins(dp(3), 0, dp(3), 0)
+        }
 
     private fun smallBtn(text: String, primary: Boolean, onClick: () -> Unit): TextView {
         val t = TextView(this)
@@ -196,10 +240,22 @@ class MainActivity : Activity() {
                     true
                 }
             }
-            chipRow.addView(c, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(dp(3), 0, dp(3), 0) })
+            chipRow.addView(
+                c,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { setMargins(dp(3), 0, dp(3), 0) }
+            )
         }
         val add = smallBtn("＋ Site ekle", false) { addCustomSite() }
-        chipRow.addView(add, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(dp(3), 0, dp(3), 0) })
+        chipRow.addView(
+            add,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(dp(3), 0, dp(3), 0) }
+        )
     }
 
     private fun openSite(name: String) {
@@ -245,7 +301,10 @@ class MainActivity : Activity() {
                 var u = input.text.toString().trim()
                 if (u.isNotEmpty()) {
                     if (!u.startsWith("http")) u = "https://$u"
-                    val host = u.removePrefix("https://").removePrefix("http://").removePrefix("www.").substringBefore("/")
+                    val host = u.removePrefix("https://")
+                        .removePrefix("http://")
+                        .removePrefix("www.")
+                        .substringBefore("/")
                     sites[host] = u
                     val saved = prefs.getString("customSites", "") ?: ""
                     prefs.edit().putString("customSites", saved + u + "\n").apply()
@@ -261,7 +320,10 @@ class MainActivity : Activity() {
         for (line in saved.split("\n")) {
             val u = line.trim()
             if (u.isNotEmpty()) {
-                val host = u.removePrefix("https://").removePrefix("http://").removePrefix("www.").substringBefore("/")
+                val host = u.removePrefix("https://")
+                    .removePrefix("http://")
+                    .removePrefix("www.")
+                    .substringBefore("/")
                 sites[host] = u
             }
         }
@@ -287,16 +349,34 @@ class MainActivity : Activity() {
     }
 
     inner class Bridge {
-        @JavascriptInterface fun load(key: String): String = prefs.getString("d_$key", "") ?: ""
-        @JavascriptInterface fun save(key: String, value: String) { prefs.edit().putString("d_$key", value).apply() }
-        @JavascriptInterface fun copy(text: String) {
+        @JavascriptInterface
+        fun load(key: String): String = prefs.getString("d_$key", "") ?: ""
+
+        @JavascriptInterface
+        fun save(key: String, value: String) {
+            prefs.edit().putString("d_$key", value).apply()
+        }
+
+        @JavascriptInterface
+        fun copy(text: String) {
             runOnUiThread {
                 val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("evyap", text))
             }
         }
-        @JavascriptInterface fun openUrl(url: String) { runOnUiThread { showSites(); siteStarted = true; site.loadUrl(url) } }
-        @JavascriptInterface fun showSites() { runOnUiThread { showSites() } }
+
+        @JavascriptInterface
+        fun openUrl(url: String) {
+            runOnUiThread {
+                showSites()
+                siteStarted = true
+                site.loadUrl(url)
+            }
+        }
+
+        @JavascriptInterface
+        fun showSites() {
+            runOnUiThread { showSites() }
+        }
     }
 }
-a
