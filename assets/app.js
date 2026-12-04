@@ -73,47 +73,48 @@ function flRows(){
 }
 let calcMode='volume',calcStep=0,weighIndex=0,weighActual=[];
 function renderCalc(){
-  const opts='<option value="">— Manuel —</option>'+recipes.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>'<option value="'+esc(r.id)+'"'+(r.id===cfg.rid?' selected':'')+'>'+esc(r.name)+'</option>').join('');
-  const inp=(k,l,min,max)=>'<div class="f"><span>'+l+'</span><input id="c-'+k+'" inputmode="decimal" value="'+esc(cfg[k])+'" oninput="A.cin()">'+(min!=null?'<input class="range" type="range" min="'+min+'" max="'+max+'" step="0.1" value="'+esc(cfg[k])+'" oninput="A.slide(\''+k+'\',this.value)">':'')+'</div>';
-  const tabs='<div class="seg"><button class="'+(calcMode==='volume'?'active':'')+'" onclick="A.mode(\'volume\')">Hacim (ml)</button><button class="'+(calcMode==='weight'?'active':'')+'" onclick="A.mode(\'weight\')">Tartım (g)</button></div>';
-  if(calcMode==='weight'){
-    renderWeightScreen(tabs);
-    return;
-  }
-  const steps='<div class="stepbar"><span class="'+(calcStep===0?'current':calcStep>0?'done':'')+'">1 · Hedef</span><i></i><span class="'+(calcStep===1?'current':calcStep>1?'done':'')+'">2 · Aromalar</span><i></i><span class="'+(calcStep===2?'current':'')+'">3 · Sonuç</span></div>';
-  let body='';
-  if(calcStep===0){
-    body='<div class="card"><h3>1. Hedef ve baz ayarları</h3><div class="f"><span>Reçete (koleksiyonundan)</span><select id="c-rid" onchange="A.pick(this.value)">'+opts+'</select></div>'
-    +'<div class="grid2">'+inp('ml','Hedef miktar (ml)',1,500)+inp('nic','Hedef nikotin (mg/ml)',0,30)+inp('vg','Hedef VG (%)',0,100)+inp('bnic','Nbase nikotin (mg/ml)',0,100)+inp('bvg','Nbase VG (%)',0,100)+'</div>'
-    +'<details><summary>Özgül ağırlıklar (g/ml)</summary><div class="grid2">'+inp('dvg','VG',1,1.5)+inp('dpg','PG',1,1.5)+inp('dfl','Aroma',1,1.5)+'</div></details></div>';
-  } else if(calcStep===1){
-    body='<div class="card"><h3>2. Aroma oranları</h3><p class="mu">Her aromanın yüzdesini girin. Değer alanına dokunarak tam sayı yazabilir veya kaydırıcıyı kullanabilirsiniz.</p><div id="c-fl">'+flRows()+'</div><button class="s" onclick="A.addFl()">＋ Aroma ekle</button><p class="mu" id="c-flsum"></p></div>';
-  } else {
-    body='<div class="card" id="c-res"></div><div class="row"><button class="p" onclick="A.toSteep()">⏳ Demlenmeye ekle</button><button onclick="A.deduct()">📦 Stoktan düş</button></div><div class="row"><button onclick="A.saveAsRecipe()">💾 Koleksiyona kaydet</button></div>';
-  }
-  $('#p-calc').innerHTML='<div class="screen-head"><div class="eyebrow">EVYAP LİKİT</div><h2>Karışım hesaplayıcı</h2><p class="mu">Tarifini adım adım oluştur</p></div>'+tabs+steps+body
-    +'<div class="row step-actions">'+(calcStep>0?'<button onclick="A.step(-1)">Geri</button>':'<button onclick="A.go(\'home\')">Ana sayfa</button>')+(calcStep<2?'<button class="p" onclick="A.step(1)">Devam et</button>':'<button class="p" onclick="A.mode(\'weight\')">Tartıma geç →</button>')+'</div>';
+  const opts='<option value="">— Manuel reçete —</option>'+recipes.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>'<option value="'+esc(r.id)+'"'+(r.id===cfg.rid?' selected':'')+'>'+esc(r.name)+'</option>').join('');
+  const field=(k,label,min,max,step)=>'<div class="premium-field"><label for="c-'+k+'">'+label+'</label><div class="field-value"><input id="c-'+k+'" inputmode="decimal" type="number" step="'+(step||'0.1')+'" value="'+esc(cfg[k])+'" oninput="A.cin()"><span>'+(k==='ml'?'ml':k==='nic'||k==='bnic'?'mg/ml':k==='vg'||k==='bvg'?'%':'g/ml')+'</span></div><input class="premium-range" type="range" min="'+min+'" max="'+max+'" step="'+(step||'0.1')+'" value="'+esc(cfg[k])+'" oninput="A.slide(\''+k+'\',this.value)"><div class="range-labels"><small>'+min+'</small><small>'+max+'</small></div></div>';
+  const tabs='<div class="premium-mode"><button class="'+(calcMode==='volume'?'active':'')+'" onclick="A.mode(\'volume\')"><span>◈</span> Hacim (ml)</button><button class="'+(calcMode==='weight'?'active':'')+'" onclick="A.mode(\'weight\')"><span>⚖</span> Tartım (g)</button></div>';
+  if(calcMode==='weight'){renderWeightScreen(tabs);return;}
+  const total=calc(cfg),flPct=total.flPct;
+  $('#p-calc').innerHTML='<div class="premium-calc-head"><div><div class="eyebrow">EVYAP LİKİT • AKILLI KARIŞIM</div><h2>Hesaplayıcı</h2><p>Karışımınızı adım adım oluşturun</p></div><img src="ui/brand-mark.svg" alt=""></div>'+tabs
+   +'<div class="premium-steps"><div class="p-step active"><b>1</b><span>Hedef miktar</span></div><i></i><div class="p-step active"><b>2</b><span>Aroma oranları</span></div><i></i><div class="p-step active"><b>3</b><span>Nikotin & VG</span></div><i></i><div class="p-step active"><b>4</b><span>Sonuç</span></div></div>'
+   +'<section class="premium-panel target-panel"><div class="panel-title"><span class="gold-icon">◉</span><div><b>Hedef miktar</b><small>Hazırlamak istediğiniz toplam hacim</small></div><strong class="target-badge">'+fmt(num(cfg.ml),0)+' <small>ml</small></strong></div>'
+   +'<div class="premium-field"><div class="field-value"><input id="c-ml" type="number" inputmode="decimal" min="1" max="1000" step="1" value="'+esc(cfg.ml)+'" oninput="A.cin()"><span>ml</span></div><input class="premium-range" type="range" min="10" max="200" step="1" value="'+esc(cfg.ml)+'" oninput="A.slide(\'ml\',this.value)"><div class="range-labels"><small>10 ml</small><small>200 ml</small></div></div>'
+   +'<div class="f recipe-select"><label>Reçete seçimi</label><select id="c-rid" onchange="A.pick(this.value)">'+opts+'</select></div></section>'
+   +'<section class="premium-panel"><div class="panel-heading"><span>02</span><div><b>Aroma oranları</b><small>Her aroma yüzdesini düzenleyin</small></div><button class="add-flavor" onclick="A.addFl()">＋ Aroma ekle</button></div><div id="c-fl">'+flRows()+'</div><div class="flavor-total"><span>Toplam aroma oranı</span><b id="c-flsum">%'+fmt(flPct,2)+'</b></div></section>'
+   +'<section class="premium-panel"><div class="panel-heading"><span>03</span><div><b>Nikotin & baz ayarları</b><small>Hedef oranları ve kullandığınız Nbase</small></div></div><div class="premium-input-grid">'
+   +field('vg','Hedef VG',0,100,1)+field('nic','Hedef nikotin',0,30,0.5)+field('bnic','Nbase nikotin',0,100,1)+field('bvg','Nbase VG',0,100,1)+'</div><details class="density-details"><summary>Gelişmiş • Özgül ağırlıklar (g/ml)</summary><div class="premium-input-grid">'+field('dvg','VG yoğunluğu',1,1.5,0.001)+field('dpg','PG yoğunluğu',1,1.5,0.001)+field('dfl','Aroma yoğunluğu',1,1.5,0.001)+'</div></details></section>'
+   +'<section class="premium-result" id="c-res"></section>'
+   +'<div class="premium-actions"><button onclick="A.toSteep()">◷ Demlenmeye ekle</button><button onclick="A.deduct()">▣ Stoktan düş</button><button onclick="A.saveAsRecipe()">＋ Koleksiyona kaydet</button><button class="gold-action" onclick="A.mode(\'weight\')">⚖ Tartım moduna geç <span>›</span></button></div>';
   renderRes();
 }
+function renderRes(){
+  const box=$('#c-res');if(!box)return;
+  const r=calc(cfg),T=Math.max(0,num(cfg.ml)),safeTotal=Math.max(.0001,r.tot);
+  const rows=r.rows.filter(x=>x.ml>0.00001),fl=r.rows.filter(x=>x.key==='fl').reduce((a,x)=>a+x.ml,0),nb=r.rows.filter(x=>x.key==='nb').reduce((a,x)=>a+x.ml,0),vg=r.rows.filter(x=>x.key==='vg').reduce((a,x)=>a+x.ml,0),pg=r.rows.filter(x=>x.key==='pg').reduce((a,x)=>a+x.ml,0);
+  const pFl=fl/safeTotal*100,pVg=vg/safeTotal*100,pPg=pg/safeTotal*100,pNb=nb/safeTotal*100;
+  const conic='conic-gradient(#f3a20c 0 '+pFl+'%,#ffd36b '+pFl+'% '+(pFl+pVg)+'%,#514b42 '+(pFl+pVg)+'% '+(pFl+pVg+pPg)+'%,#a56a19 '+(pFl+pVg+pPg)+'% 100%)';
+  box.innerHTML='<div class="result-heading"><div><div class="eyebrow">CANLI HESAPLAMA</div><h3>Karışım özeti</h3></div><span class="live-dot">● CANLI</span></div>'
+   +'<div class="result-overview"><div class="donut-wrap"><div class="donut" style="background:'+conic+'"><div><b>'+fmt(T,0)+'</b><small>ml toplam</small></div></div></div><div class="result-legend"><div><i class="fl-dot"></i><span>Aroma</span><b>'+fmt(pFl,1)+'%</b><small>'+fmt(fl,2)+' ml</small></div><div><i class="vg-dot"></i><span>VG</span><b>'+fmt(pVg,1)+'%</b><small>'+fmt(vg,2)+' ml</small></div><div><i class="pg-dot"></i><span>PG</span><b>'+fmt(pPg,1)+'%</b><small>'+fmt(pg,2)+' ml</small></div><div><i class="nb-dot"></i><span>Nbase</span><b>'+fmt(nb,1)+' ml</b><small>'+fmt(num(cfg.nic),1)+' mg/ml hedef</small></div></div></div>'
+   +'<div class="result-metrics"><div><small>Toplam hacim</small><b>'+fmt(r.tot,2)+' <i>ml</i></b></div><div><small>Toplam aroma</small><b>'+fmt(r.flPct,2)+' <i>%</i></b></div><div><small>Yaklaşık maliyet</small><b>'+fmt(r.cost,2)+' <i>₺</i></b></div></div>'
+   +(r.warns.length?'<div class="premium-warning">'+r.warns.map(x=>'⚠ '+esc(x)).join('<br>')+'</div>':'<div class="premium-ready"><span>✓</span><div><b>Karışım hazır görünüyor</b><small>Değerler anlık olarak güncelleniyor</small></div></div>')
+   +'<details class="mix-details" open><summary>Malzeme dökümü • ml / gram / damla</summary><div class="mix-list">'+rows.map(x=>'<div><span>'+esc(x.name)+'</span><b>'+fmt(x.ml,2)+' ml</b><small>'+fmt(x.g,2)+' g</small></div>').join('')+'</div></details>';
+  const sum=$('#c-flsum');if(sum)sum.textContent='%'+fmt(r.flPct,2);
+  const target=$('.target-badge');if(target)target.innerHTML=fmt(T,0)+' <small>ml</small>';
+}
 function renderWeightScreen(tabs){
-  const r=calc(cfg), rows=r.rows.filter(x=>x.g>0.0001);
-  if(!rows.length){$('#p-calc').innerHTML='<h2>Hesaplayıcı</h2>'+tabs+'<div class="card">Önce Hacim sekmesinde karışım değerlerini girin.</div><button class="p" onclick="A.mode(\'volume\')">Hacim ayarlarına dön</button>';return;}
-  if(weighIndex>=rows.length){
-    $('#p-calc').innerHTML='<div class="screen-head"><div class="eyebrow">EVYAP LİKİT</div><h2>Tartım tamamlandı</h2><p class="mu">Tüm malzeme adımlarını tamamladınız.</p></div>'+tabs+'<div class="card"><h3>Karışım özeti</h3>'+rows.map(v=>'<div class="weigh-row complete"><span>✓ '+esc(v.name)+'</span><b>'+fmt(v.g)+' g</b></div>').join('')+'<div class="weigh-row"><b>Toplam</b><b>'+fmt(r.cum)+' g</b></div></div><button class="p" onclick="A.mode(\'volume\')">Hacim moduna dön</button>';
-    return;
-  }
-  const x=rows[weighIndex], actual=num(weighActual[weighIndex]||0), remain=Math.max(0,x.g-actual), pct=Math.min(100,x.g>0?actual/x.g*100:0);
-  const done=weighIndex===rows.length-1&&actual>=x.g;
-  let list=rows.map((v,i)=>'<div class="weigh-row '+(i<weighIndex?'complete':i===weighIndex?'selected':'')+'"><span>'+(i<weighIndex?'✓':(i+1))+'. '+esc(v.name)+'</span><b>'+fmt(v.g)+' g</b></div>').join('');
-  $('#p-calc').innerHTML='<div class="screen-head"><div class="eyebrow">EVYAP LİKİT</div><h2>Hassas tartım</h2><p class="mu">Malzemeleri sırayla tartın</p></div>'+tabs
-    +'<div class="stepbar"><span class="current">ADIM '+(weighIndex+1)+' / '+rows.length+'</span><i></i><span>'+esc(x.name)+'</span></div>'
-    +'<div class="card weight-focus"><div class="mu">HEDEF MİKTAR</div><div class="weight-number">'+fmt(x.g)+' <small>g</small></div><div class="weight-progress"><div style="width:'+pct+'%"></div></div><div class="grid2"><div><span class="mu">Tartılan</span><h3>'+fmt(actual)+' g</h3></div><div><span class="mu">Kalan</span><h3>'+fmt(remain)+' g</h3></div></div>'
-    +'<div class="f"><span>Terazideki değer (g) — dokunup yazın</span><input id="w-actual" inputmode="decimal" type="number" step="0.01" value="'+fmt(actual)+'" onchange="A.weigh(this.value)"></div>'
-    +(pct>=85&&pct<100?'<div class="warn">Hedefe yaklaştınız — yavaş ekleyin.</div>':'')
-    +'<div class="row"><button onclick="A.tare()">DARA / SIFIRLA</button><button onclick="A.weigh(\'0\')">Değeri temizle</button></div></div>'
-    +'<div class="card"><h3>Karışım sırası</h3>'+list+'</div>'
-    +'<div class="row"><button onclick="A.weighStep(-1)" '+(weighIndex===0?'disabled':'')+'>Önceki</button><button class="p" onclick="A.weighStep(1)">'+(weighIndex===rows.length-1?'Tartımı bitir':'Sonraki malzeme')+'</button></div>'
-    +'<p class="mu">Not: İlk sürümde terazi değeri elle girilir. Telefon kendi başına ağırlık ölçmez.</p>';
+  const r=calc(cfg),rows=r.rows.filter(x=>x.g>0.0001);
+  if(!rows.length){$('#p-calc').innerHTML='<div class="premium-calc-head"><h2>Hassas tartım</h2></div>'+tabs+'<div class="premium-panel">Önce karışım miktarlarını girin.</div><button class="gold-action" onclick="A.mode(\'volume\')">Hacim ayarlarına dön</button>';return;}
+  if(weighIndex>=rows.length){$('#p-calc').innerHTML='<div class="premium-calc-head"><div><div class="eyebrow">EVYAP LİKİT • TARTIM</div><h2>Tartım tamamlandı</h2><p>Tüm malzeme adımları tamamlandı.</p></div></div>'+tabs+'<section class="premium-panel">'+rows.map(v=>'<div class="weigh-row complete"><span>✓ '+esc(v.name)+'</span><b>'+fmt(v.g,2)+' g</b></div>').join('')+'<div class="weigh-row"><b>Toplam</b><b>'+fmt(r.cum,2)+' g</b></div></section><button class="gold-action" onclick="A.mode(\'volume\')">Hacim moduna dön</button>';return;}
+  const x=rows[weighIndex],actual=num(weighActual[weighIndex]||0),remain=Math.max(0,x.g-actual),pct=Math.min(100,x.g>0?actual/x.g*100:0),angle=pct*3.6;
+  const list=rows.map((v,i)=>'<div class="weigh-row '+(i<weighIndex?'complete':i===weighIndex?'selected':'')+'"><span>'+(i<weighIndex?'✓':(i+1))+'. '+esc(v.name)+'</span><b>'+fmt(v.g,2)+' g</b></div>').join('');
+  $('#p-calc').innerHTML='<div class="premium-calc-head"><div><div class="eyebrow">EVYAP LİKİT • HASSAS TARTIM</div><h2>Terazi modu</h2><p>Malzemeleri sırayla tartın</p></div><img src="ui/icon-scale.svg" alt=""></div>'+tabs
+   +'<div class="premium-steps"><div class="p-step active"><b>'+(weighIndex+1)+'</b><span>Malzeme '+(weighIndex+1)+' / '+rows.length+'</span></div><i></i><div class="p-step"><b>✓</b><span>Hedefe ulaşın</span></div></div>'
+   +'<section class="premium-panel scale-panel"><div class="scale-label">'+esc(x.name)+'</div><div class="scale-ring" style="background:conic-gradient(#ffc34d 0 '+angle+'deg,#51402a '+angle+'deg 360deg)"><div><b>'+fmt(actual,2)+'</b><small>g tartıldı</small></div></div><div class="scale-target"><small>HEDEF</small><b>'+fmt(x.g,2)+' <i>g</i></b></div><div class="scale-remain"><small>KALAN</small><b>'+fmt(remain,2)+' g</b></div><div class="scale-progress"><i style="width:'+pct+'%"></i></div><div class="scale-percent">%'+fmt(pct,0)+' tamamlandı</div>'
+   +'<label class="scale-entry">Terazide görünen ağırlık (g)<input id="w-actual" type="number" inputmode="decimal" step="0.01" value="'+fmt(actual,2)+'" oninput="A.weigh(this.value)"></label><div class="row"><button onclick="A.tare()">⚖ Dara / Sıfırla</button><button onclick="A.weigh(\'0\')">Temizle</button></div></section>'
+   +'<section class="premium-panel"><div class="panel-heading"><span>↗</span><div><b>Karışım sırası</b><small>Her malzeme için hedef gram</small></div></div>'+list+'</section><div class="premium-actions"><button onclick="A.weighStep(-1)" '+(weighIndex===0?'disabled':'')+'>Önceki</button><button class="gold-action" onclick="A.weighStep(1)">'+(weighIndex===rows.length-1?'Tartımı bitir':'Sonraki malzeme  ›')+'</button></div><p class="mu">Terazi değeri telefon tarafından ölçülmez; ekrandaki alana tartıdaki değeri girin.</p>';
 }
 
 /* ---------- recipe parsing ---------- */
@@ -270,7 +271,7 @@ function stockSave(id){
 function renderHome(){
   const count=recipes.length, active=steep.filter(s=>{const end=new Date(pdate(s.start).getTime());end.setDate(end.getDate()+num(s.days));return end>=today();}).length;
   const low=stock.filter(s=>s.vol>0&&s.left/s.vol<0.2).length;
-  $('#p-home').innerHTML='<div class="home-hero"><div class="home-hero-caption">KARIŞIMINI KEŞFET</div></div><div class="home-brand"><div><div class="eyebrow">EVYAP LİKİT • PREMIUM</div><h2>Hoş geldin</h2><p class="mu">Karışımlarını yönet</p></div></div>'
+  $('#p-home').innerHTML='<div class="home-hero"><div class="hero-copy"><div class="eyebrow">EVYAP LİKİT • PREMIUM</div><h2>Hoş geldin</h2><p>Kendi karışımını oluştur,<br>keyfini çıkar...</p><button onclick="A.go(\'calc\')">Hesaplayıcıyı aç　›</button></div><img src="evyap-premium.png" alt="EVYAP Likit"></div>'
    +'<div class="stats"><div class="stat"><b>'+count+'</b><span>Tariflerim</span></div><div class="stat"><b>'+active+'</b><span>Demleniyor</span></div><div class="stat"><b>'+stock.length+'</b><span>Stok kalemi</span></div></div>'
    +'<h3 class="section-title">Hızlı erişim</h3><div class="home-grid">'
    +'<button class="home-card primary-card" onclick="A.go(\'calc\')"><span class="home-icon"><img src="ui/icon-calculator.svg" alt=""></span><b>Hesaplayıcı</b><small>Adım adım karışım oluştur</small></button>'
@@ -295,16 +296,16 @@ window.A={
   close:closeSheet,yes:function(){const f=askCb;askCb=null;closeSheet();if(f)f();},
   enter:function(){const w=$('#welcome');if(w)w.classList.add('hidden');showPage('home');},
   go:function(n){showPage(n);},
-  step:function(d){readCfg();calcStep=Math.max(0,Math.min(2,calcStep+d));renderCalc();},
+  step:function(d){readCfg();calcStep=Math.max(0,Math.min(3,calcStep+d));renderCalc();},
   mode:function(m){readCfg();calcMode=m;renderCalc();},
   slide:function(k,v){const e=$('#c-'+k);if(e)e.value=v;readCfg();renderRes();},
-  weigh:function(v){weighActual[weighIndex]=Math.max(0,num(v));renderCalc();},
+  weigh:function(v){weighActual[weighIndex]=Math.max(0,num(v));const a=$('#w-actual');if(a&&document.activeElement===a){const r=calc(cfg),x=r.rows.filter(x=>x.g>0.0001)[weighIndex];if(x){const p=Math.min(100,weighActual[weighIndex]/x.g*100);const ring=$('.scale-ring');if(ring){ring.style.background='conic-gradient(#ffc34d 0 '+(p*3.6)+'deg,#51402a '+(p*3.6)+'deg 360deg)';ring.querySelector('b').textContent=fmt(weighActual[weighIndex],2);}const rem=$('.scale-remain b');if(rem)rem.textContent=fmt(Math.max(0,x.g-weighActual[weighIndex]),2)+' g';const bar=$('.scale-progress i');if(bar)bar.style.width=p+'%';const pct=$('.scale-percent');if(pct)pct.textContent='%'+fmt(p,0)+' tamamlandı';}}else renderCalc();},
   tare:function(){weighActual[weighIndex]=0;renderCalc();},
   weighStep:function(d){const r=calc(cfg),rows=r.rows.filter(x=>x.g>0.0001);if(d>0){const target=rows[weighIndex];if(target&&num(weighActual[weighIndex])<target.g)toast('Hedef gram tamamlanmadan sonraki malzemeye geçiyorsunuz.');weighIndex=Math.min(rows.length,weighIndex+1);if(weighIndex>=rows.length)toast('Tartım adımları tamamlandı.');}else weighIndex=Math.max(0,weighIndex-1);renderCalc();},
   back:function(){if(!$('#modal').classList.contains('hidden')){closeSheet();return true;}return false;},
   cin:function(){readCfg();renderRes();},
   pick:function(id){const r=recipes.find(x=>x.id===id);if(r){loadToCfg(r);}else{cfg.rid='';S.set('cfg',cfg);}weighIndex=0;weighActual=[];renderCalc();},
-  addFl:function(){readCfg();cfg.flavors.push({name:'',pct:''});$('#c-fl').innerHTML=flRows();},
+  addFl:function(){readCfg();cfg.flavors.push({name:'',pct:''});$('#c-fl').innerHTML=flRows();renderRes();},
   delFl:function(i){readCfg();cfg.flavors.splice(i,1);S.set('cfg',cfg);$('#c-fl').innerHTML=flRows();renderRes();},
   toSteep:function(){readCfg();const r=recipes.find(x=>x.id===cfg.rid);steepSheet(null,{no:pad(steep.length+1),recipe:r?r.name:'Özel karışım',vgpg:num(cfg.vg)+'/'+(100-num(cfg.vg))+' - '+num(cfg.nic)+'mg',ml:num(cfg.ml),start:dstr(today()),days:r&&r.steep?r.steep:14,note:''});},
   deduct:function(){readCfg();const r=calc(cfg);const used=r.rows.filter(x=>x.stock&&x.ml>0);
