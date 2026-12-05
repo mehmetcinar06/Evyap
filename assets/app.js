@@ -72,7 +72,7 @@ function calc(c){
   return {rows,tot,cum,cost,miss,warns,flPct,T};
 }
 function readCfg(){
-  ['ml','vg','nic','bnic','bvg','dvg','dpg','dfl'].forEach(k=>{const e=$('#c-'+k);if(e){cfg[k]=e.value;const range=e.parentNode.querySelector('.range');if(range)range.value=e.value;}});
+  ['ml','vg','nic','bnic','bvg','dvg','dpg','dfl'].forEach(k=>{const e=$('#c-'+k);if(e){cfg[k]=e.value;const range=e.parentNode.parentNode.querySelector('.range');if(range)range.value=e.value;}});
   const flBox=$('#c-fl');if(flBox)cfg.flavors=[...flBox.querySelectorAll('.fl')].map(r=>({name:r.children[0].value,pct:r.children[1].value}));
   S.set('cfg',cfg);
 }
@@ -86,7 +86,7 @@ function renderCalc(){
   const tabs='<div class="seg"><button class="'+(calcMode==='volume'?'active':'')+'" onclick="A.mode(\'volume\')">◉ Hacim <small>ml</small></button><button class="'+(calcMode==='weight'?'active':'')+'" onclick="A.mode(\'weight\')">◎ Terazi <small>gram</small></button></div>';
   if(calcMode==='weight'){renderWeightScreen(tabs);return;}
   const names=['Hedef','Aromalar','Dağılım','Karışım'];
-  const steps='<div class="calc-steps">'+names.map((n,i)=>'<div class="calc-step '+(calcStep===i?'current':calcStep>i?'done':'')+'"><b>'+(i+1)+'</b><span>'+n+'</span></div>').join('')+'</div>';
+  const steps='<div class="calc-steps">'+names.map((n,i)=>'<button type="button" class="calc-step '+(calcStep===i?'current':calcStep>i?'done':'')+'" onclick="A.gotoStep('+i+')" aria-label="'+(i+1)+'. adım: '+n+'"><b>'+(i+1)+'</b><span>'+n+'</span></button>').join('')+'</div>';
   let body='';
   if(calcStep===0){
     body='<div class="card calc-panel"><div class="panel-kicker">01 / HEDEFİ TANIMLA</div><h3>Karışım hedefin</h3><p class="mu">Önce miktarı, nikotin seviyesini ve baz oranını belirle.</p><div class="f"><span>Reçete seçimi</span><select id="c-rid" onchange="A.pick(this.value)">'+opts+'</select></div>'
@@ -312,6 +312,7 @@ window.A={
   enter:function(){const w=$('#welcome');if(w)w.classList.add('hidden');showPage('home');},
   go:function(n){showPage(n);},
   step:function(d){readCfg();calcStep=Math.max(0,Math.min(3,calcStep+d));renderCalc();},
+  gotoStep:function(n){readCfg();calcStep=Math.max(0,Math.min(3,Number(n)||0));renderCalc();},
   mode:function(m){readCfg();calcMode=m;renderCalc();},
   slide:function(k,v){const e=$('#c-'+k);if(e)e.value=v;readCfg();renderRes();},
   weigh:function(v){weighActual[weighIndex]=Math.max(0,num(v));renderCalc();},
