@@ -415,6 +415,55 @@ body{background:linear-gradient(180deg,#050403e8,#050403d9),url("img/gold_wave.j
 .screen-head .head-copy p{max-width:100%!important}
 .screen-head .head-art{position:absolute!important;z-index:1!important;right:5px!important;top:4%!important;width:43%!important;height:92%!important;max-width:43%!important;object-fit:contain!important;object-position:right center!important;opacity:.96!important;mix-blend-mode:normal!important;mask-image:linear-gradient(90deg,transparent 0%,#000 22%)!important;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 22%)!important;pointer-events:none!important}
 @media(max-width:390px){.screen-head{min-height:132px!important}.screen-head .head-copy{width:67%!important;max-width:67%!important}.screen-head .head-art{width:43%!important;max-width:43%!important;right:3px!important;object-fit:contain!important;object-position:right center!important}}
+
+/* EVYAP-52: render the module banner as a full-width artwork layer.
+   The previous 43%-wide contain box shrank the complete 1200x420 banner,
+   making the bottle look tiny and clipped in every module header. */
+.screen-head{
+  position:relative!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  min-height:132px!important;
+  background-color:#080604!important;
+  background-image:linear-gradient(90deg,rgba(5,4,3,.94) 0%,rgba(5,4,3,.76) 43%,rgba(5,4,3,.28) 100%)!important;
+}
+.screen-head .head-art{
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  object-fit:cover!important;
+  object-position:center 48%!important;
+  opacity:.76!important;
+  mix-blend-mode:normal!important;
+  mask-image:none!important;
+  -webkit-mask-image:none!important;
+  pointer-events:none!important;
+}
+.screen-head:after{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:1!important;
+  background:linear-gradient(90deg,rgba(5,4,3,.88) 0%,rgba(5,4,3,.63) 43%,rgba(5,4,3,.10) 100%),linear-gradient(0deg,rgba(5,4,3,.32),transparent 65%)!important;
+  pointer-events:none!important;
+}
+.screen-head .head-copy{
+  position:relative!important;
+  z-index:2!important;
+  width:68%!important;
+  max-width:68%!important;
+}
+.screen-head .head-copy h2,
+.screen-head .head-copy p{max-width:100%!important}
+.page{padding-bottom:calc(158px + env(safe-area-inset-bottom))!important}
+@media(max-width:390px){
+  .screen-head{min-height:132px!important}
+  .screen-head .head-copy{width:70%!important;max-width:70%!important}
+}
+
 </style></head><body>
 <div id="toast"></div>
 <div id="welcome" class="welcome"><div class="welcome-glow"></div><div class="welcome-brand"><img src="ui/brand-mark.svg" alt=""><div class="welcome-name">EVYAP <b>LİKİT</b></div></div><p class="welcome-tagline">Daha iyi karışımlar,<br><strong>daha büyük keyif...</strong></p><div class="welcome-wave"></div><button class="welcome-start" onclick="A.enter()">BAŞLA <span>›</span></button><div class="welcome-footer"><span>✦</span> EVYAP LİKİT <i></i> PREMIUM EXPERIENCE</div></div>
