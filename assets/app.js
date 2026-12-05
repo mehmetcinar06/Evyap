@@ -26,9 +26,20 @@ if(!cfg.flavors.length&&recipes.length)loadToCfg(recipes[0]);
 
 /* ---------- sheet ---------- */
 let askCb=null;
-function openSheet(h){$('#sheet').innerHTML=h;$('#modal').classList.remove('hidden');}
-function closeSheet(){$('#modal').classList.add('hidden');$('#sheet').innerHTML='';}
-function ask(msg,cb){askCb=cb;openSheet('<p>'+esc(msg)+'</p><div class="row"><button onclick="A.close()">Vazgeç</button><button class="p" onclick="A.yes()">Evet</button></div>');}
+let sheetHistory=[];
+function openSheet(h,replace){
+  const sheet=$('#sheet'),modal=$('#modal');
+  if(!modal.classList.contains('hidden')&&!replace)sheetHistory.push({html:sheet.innerHTML,scrollTop:sheet.scrollTop});
+  sheet.innerHTML='<div class="sheet-toolbar"><button class="sheet-back" type="button" onclick="A.back()" aria-label="Önceki ekrana dön"><span aria-hidden="true">‹</span> Geri</button></div>'+h;
+  modal.classList.remove('hidden');sheet.scrollTop=0;
+}
+function closeSheet(){sheetHistory=[];$('#modal').classList.add('hidden');$('#sheet').innerHTML='';}
+function backSheet(){
+  const sheet=$('#sheet'),previous=sheetHistory.pop();
+  if(previous){sheet.innerHTML=previous.html;sheet.scrollTop=previous.scrollTop;return true;}
+  closeSheet();return true;
+}
+function ask(msg,cb){askCb=cb;openSheet('<p>'+esc(msg)+'</p><div class="row"><button onclick="A.back()">Vazgeç</button><button class="p" onclick="A.yes()">Evet</button></div>');}
 
 /* ---------- stock helpers ---------- */
 function kindOf(t){t=String(t).toLowerCase();if(t.indexOf('nbase')>=0)return 'nb';if(t.indexOf('vg')>=0)return 'vg';if(t.indexOf('pg')>=0)return 'pg';return 'fl';}
@@ -221,14 +232,14 @@ function renderList(){
     return '<article class="rc recipe-card" onclick="A.view(\''+esc(r.id)+'\')" style="--recipe-art:url(\''+visual.image+'\')"><div class="recipe-art"><span>'+esc(visual.label)+'</span><small>'+r.flavors.length+' aroma · %'+fmt(t,1)+'</small></div><div class="recipe-copy"><div class="t">'+(r.fav?'★ ':'')+esc(r.name)+'</div><div class="m"><span class="b">'+esc(r.source)+'</span>'+esc(r.cat||'')+(r.steep?' · '+r.steep+' gün':'')+'</div><div class="recipe-flavors">'+flavors+'</div></div></article>';
   }).join(''):'<p class="mu">Reçete yok. "Siteler" sekmesinden kaydedin veya + Yeni ile ekleyin.</p>';
 }
-function viewRecipe(id){
+function viewRecipe(id,replace){
   const r=recipes.find(x=>x.id===id);if(!r)return;
   const t=r.flavors.reduce((a,f)=>a+num(f.pct),0),visual=window.EVYAPVisuals.matchRecipe(r);
   openSheet('<div class="recipe-detail-art" style="--recipe-art:url(\''+visual.image+'\')"><span>'+esc(visual.label)+'</span></div><h2>'+esc(r.name)+'</h2><p class="mu"><span class="b">'+esc(r.source)+'</span>'+esc(r.cat||'')+(r.steep?' · Demlenme '+r.steep+' gün':'')+'</p>'
    +'<table><tr><th>#</th><th>Aroma</th><th>%</th></tr>'+r.flavors.map((f,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(f.name)+'</td><td>'+fmt(f.pct)+'</td></tr>').join('')+'<tr><td></td><td><b>Toplam</b></td><td><b>'+fmt(t)+'</b></td></tr></table>'
    +(r.notes?'<p style="white-space:pre-wrap">'+esc(r.notes)+'</p>':'')
    +'<div class="row"><button class="p" onclick="A.toCalc(\''+esc(id)+'\')">🧪 Hesapla</button><button onclick="A.fav(\''+esc(id)+'\')">'+(r.fav?'★ Favoriden çıkar':'☆ Favori')+'</button></div>'
-   +'<div class="row"><button onclick="A.edit(\''+esc(id)+'\')">✏️ Düzenle</button>'+(r.url?'<button onclick="A.open(\''+esc(id)+'\')">🌐 Siteyi aç</button>':'')+'<button class="d" onclick="A.delRec(\''+esc(id)+'\')">🗑 Sil</button></div>');
+   +'<div class="row"><button onclick="A.edit(\''+esc(id)+'\')">✏️ Düzenle</button>'+(r.url?'<button onclick="A.open(\''+esc(id)+'\')">🌐 Siteyi aç</button>':'')+'<button class="d" onclick="A.delRec(\''+esc(id)+'\')">🗑 Sil</button></div>',!!replace);
 }
 function efRow(n,p){return '<div class="fl"><input value="'+esc(n)+'" placeholder="Aroma adı"><input inputmode="decimal" value="'+esc(p)+'" placeholder="%" oninput="A.esum()"><button class="d" onclick="this.parentNode.remove();A.esum()">×</button></div>';}
 function editRecipe(id,pre){
@@ -244,7 +255,7 @@ function editRecipe(id,pre){
    +'<button class="s" onclick="document.getElementById(\'e-fl\').insertAdjacentHTML(\'beforeend\',A.row())">+ Aroma</button>'
    +'<div class="f" style="margin-top:10px"><span>Notlar</span><textarea id="e-notes">'+esc(d.notes||'')+'</textarea></div>'
    +'<details'+(d.raw?' open':'')+'><summary>Metinden aroma ayıkla (siteden yapıştır)</summary><textarea id="e-raw" placeholder="Reçete metnini buraya yapıştır…">'+esc(d.raw||'')+'</textarea><button class="s" onclick="A.extract()">Oranları ayıkla</button></details>'
-   +'<div class="row"><button onclick="A.close()">İptal</button><button class="p" onclick="A.saveRec(\''+esc(id||'')+'\')">Kaydet</button></div>');
+   +'<div class="row"><button onclick="A.back()">İptal</button><button class="p" onclick="A.saveRec(\''+esc(id||'')+'\')">Kaydet</button></div>');
   esum();
 }
 function esum(){const e=$('#e-sum');if(!e)return;const t=[...document.querySelectorAll('#e-fl .fl')].reduce((a,r)=>a+num(r.children[1].value),0);e.textContent='(toplam %'+fmt(t)+')';}
@@ -289,7 +300,7 @@ function steepSheet(id,pre){
    +'<div class="f"><span>VG/PG & nikotin</span><input id="s-vgpg" value="'+esc(d.vgpg)+'"></div>'
    +'<div class="grid2"><div class="f"><span>Demleme tarihi</span><input id="s-start" type="date" value="'+esc(d.start)+'"></div><div class="f"><span>Hedef gün</span><input id="s-days" inputmode="numeric" value="'+esc(d.days)+'"></div></div>'
    +'<div class="f"><span>Tadım / kurulum notu</span><textarea id="s-note">'+esc(d.note)+'</textarea></div>'
-   +'<div class="row"><button onclick="A.close()">İptal</button>'+(s?'<button class="d" onclick="A.steepDel(\''+esc(id)+'\')">Sil</button>':'')+'<button class="p" onclick="A.steepSave(\''+esc(id||'')+'\')">Kaydet</button></div>');
+   +'<div class="row"><button onclick="A.back()">İptal</button>'+(s?'<button class="d" onclick="A.steepDel(\''+esc(id)+'\')">Sil</button>':'')+'<button class="p" onclick="A.steepSave(\''+esc(id||'')+'\')">Kaydet</button></div>');
 }
 function steepSave(id){
   const o={no:$('#s-no').value.trim()||'-',recipe:$('#s-rec').value.trim(),vgpg:$('#s-vgpg').value.trim(),ml:num($('#s-ml').value),start:$('#s-start').value||dstr(today()),days:Math.round(num($('#s-days').value)),note:$('#s-note').value};
@@ -315,7 +326,7 @@ function stockSheet(id){
    +'<div class="grid2"><div class="f"><span>Tür</span><select id="t-type">'+ty+'</select></div><div class="f"><span>Şişe hacmi (ml)</span><input id="t-vol" inputmode="decimal" value="'+esc(d.vol)+'"></div>'
    +'<div class="f"><span>Alış fiyatı (TL)</span><input id="t-price" inputmode="decimal" value="'+esc(d.price)+'"></div><div class="f"><span>Kalan stok (ml)</span><input id="t-left" inputmode="decimal" value="'+esc(d.left)+'"></div></div>'
    +'<div class="f"><span>Tedarikçi / not</span><input id="t-note" value="'+esc(d.note)+'"></div>'
-   +'<div class="row"><button onclick="A.close()">İptal</button>'+(s?'<button class="d" onclick="A.stockDel(\''+esc(id)+'\')">Sil</button>':'')+'<button class="p" onclick="A.stockSave(\''+esc(id||'')+'\')">Kaydet</button></div>');
+   +'<div class="row"><button onclick="A.back()">İptal</button>'+(s?'<button class="d" onclick="A.stockDel(\''+esc(id)+'\')">Sil</button>':'')+'<button class="p" onclick="A.stockSave(\''+esc(id||'')+'\')">Kaydet</button></div>');
 }
 function stockSave(id){
   const o={name:$('#t-name').value.trim(),type:$('#t-type').value,vol:num($('#t-vol').value),price:num($('#t-price').value),left:num($('#t-left').value),note:$('#t-note').value};
@@ -371,7 +382,7 @@ window.A={
   weigh:function(v){weighActual[weighIndex]=Math.max(0,num(v));saveWeighState();renderCalc();},
   tare:function(){weighActual[weighIndex]=0;saveWeighState();renderCalc();},
   weighStep:function(d){const r=calc(cfg),rows=r.rows.filter(x=>x.g>0.0001);if(d>0){const target=rows[weighIndex];if(target&&num(weighActual[weighIndex])<target.g)toast('Hedef gram tamamlanmadan sonraki malzemeye geçiyorsunuz.');weighIndex=Math.min(rows.length,weighIndex+1);if(weighIndex>=rows.length)toast('Tartım adımları tamamlandı.');}else weighIndex=Math.max(0,weighIndex-1);saveWeighState();renderCalc();},
-  back:function(){if(!$('#modal').classList.contains('hidden')){closeSheet();return true;}return false;},
+  back:function(){if(!$('#modal').classList.contains('hidden'))return backSheet();return false;},
   cin:function(){readCfg();updateFlavorSummary();updateCalcOverview();renderRes();},
   pick:function(id){const r=recipes.find(x=>x.id===id);if(r){loadToCfg(r);}else{cfg.rid='';S.set('cfg',cfg);}weighIndex=0;weighActual=[];saveWeighState();renderCalc();},
   addFl:function(){readCfg();cfg.flavors.push({name:'',pct:''});$('#c-fl').innerHTML=flRows();updateFlavorSummary();},
@@ -389,7 +400,7 @@ window.A={
   src:function(s){F.src=s;renderChips();renderList();},
   view:viewRecipe,edit:function(id){editRecipe(id);},row:function(){return efRow('','');},esum:esum,extract:extractIntoEditor,saveRec:saveRec,
   toCalc:function(id){const r=recipes.find(x=>x.id===id);if(r){loadToCfg(r);showPage('calc');}},
-  fav:function(id){const r=recipes.find(x=>x.id===id);r.fav=!r.fav;S.set('recipes',recipes);viewRecipe(id);renderList();},
+  fav:function(id){const r=recipes.find(x=>x.id===id);r.fav=!r.fav;S.set('recipes',recipes);viewRecipe(id,true);renderList();},
   open:function(id){const r=recipes.find(x=>x.id===id);if(r&&r.url){if(window.Android)Android.openUrl(r.url);else window.open(r.url);}},
   delRec:function(id){ask('Bu reçete silinsin mi?',function(){recipes=recipes.filter(x=>x.id!==id);if(cfg.rid===id)cfg.rid='';saveAll();renderColl();});},
   steepEdit:function(id){steepSheet(id);},steepSave:steepSave,
@@ -397,7 +408,7 @@ window.A={
   stockEdit:stockSheet,stockSave:stockSave,
   stockDel:function(id){ask('Malzeme silinsin mi?',function(){stock=stock.filter(x=>x.id!==id);S.set('stock',stock);renderStock();});},
   backup:function(){const t=JSON.stringify({v:2,recipes:recipes,stock:stock,steep:steep,cfg:cfg});if(window.Android){Android.copy(t);toast('Yedek panoya kopyalandı');}else if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>toast('Yedek panoya kopyalandı')).catch(()=>toast('Pano izni verilemedi; yedeği dışa aktaramadım'));}else{toast('Bu ortam panoya kopyalamayı desteklemiyor');}},
-  restore:function(){openSheet('<h2>Yedekten geri yükle</h2><p class="mu">Mevcut veriler üzerine yazılır.</p><textarea id="r-txt" placeholder="Yedek metnini yapıştır…"></textarea><div class="row"><button onclick="A.close()">İptal</button><button class="p" onclick="A.doRestore()">Geri yükle</button></div>');},
+  restore:function(){openSheet('<h2>Yedekten geri yükle</h2><p class="mu">Mevcut veriler üzerine yazılır.</p><textarea id="r-txt" placeholder="Yedek metnini yapıştır…"></textarea><div class="row"><button onclick="A.back()">İptal</button><button class="p" onclick="A.doRestore()">Geri yükle</button></div>');},
   doRestore:function(){try{
     const o=JSON.parse($('#r-txt').value);
     if(!o||!Array.isArray(o.recipes)||!Array.isArray(o.stock)||!Array.isArray(o.steep))throw new Error('shape');
