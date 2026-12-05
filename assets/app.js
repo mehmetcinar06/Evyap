@@ -200,13 +200,16 @@ function renderList(){
     return (r.name+' '+(r.cat||'')+' '+r.flavors.map(f=>f.name).join(' ')).toLowerCase().indexOf(q)>=0;
   }).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.name.localeCompare(b.name));
   $('#k-cnt').textContent='('+l.length+'/'+recipes.length+')';
-  $('#k-list').innerHTML=l.length?l.map(r=>{const t=r.flavors.reduce((a,f)=>a+num(f.pct),0);
-    return '<div class="rc" onclick="A.view(\''+esc(r.id)+'\')"><div class="t">'+(r.fav?'★ ':'')+esc(r.name)+'</div><div class="m"><span class="b">'+esc(r.source)+'</span>'+esc(r.cat||'')+' · aroma %'+fmt(t,1)+(r.steep?' · '+r.steep+' gün':'')+'</div></div>';}).join(''):'<p class="mu">Reçete yok. "Siteler" sekmesinden kaydedin veya + Yeni ile ekleyin.</p>';
+  $('#k-list').innerHTML=l.length?l.map(r=>{
+    const t=r.flavors.reduce((a,f)=>a+num(f.pct),0),visual=window.EVYAPVisuals.matchRecipe(r);
+    const flavors=r.flavors.slice(0,3).map(f=>esc(f.name)).join(' · ');
+    return '<article class="rc recipe-card" onclick="A.view(\''+esc(r.id)+'\')" style="--recipe-art:url(\''+visual.image+'\')"><div class="recipe-art"><span>'+esc(visual.label)+'</span><small>'+r.flavors.length+' aroma · %'+fmt(t,1)+'</small></div><div class="recipe-copy"><div class="t">'+(r.fav?'★ ':'')+esc(r.name)+'</div><div class="m"><span class="b">'+esc(r.source)+'</span>'+esc(r.cat||'')+(r.steep?' · '+r.steep+' gün':'')+'</div><div class="recipe-flavors">'+flavors+'</div></div></article>';
+  }).join(''):'<p class="mu">Reçete yok. "Siteler" sekmesinden kaydedin veya + Yeni ile ekleyin.</p>';
 }
 function viewRecipe(id){
   const r=recipes.find(x=>x.id===id);if(!r)return;
-  const t=r.flavors.reduce((a,f)=>a+num(f.pct),0);
-  openSheet('<h2>'+esc(r.name)+'</h2><p class="mu"><span class="b">'+esc(r.source)+'</span>'+esc(r.cat||'')+(r.steep?' · Demlenme '+r.steep+' gün':'')+'</p>'
+  const t=r.flavors.reduce((a,f)=>a+num(f.pct),0),visual=window.EVYAPVisuals.matchRecipe(r);
+  openSheet('<div class="recipe-detail-art" style="--recipe-art:url(\''+visual.image+'\')"><span>'+esc(visual.label)+'</span></div><h2>'+esc(r.name)+'</h2><p class="mu"><span class="b">'+esc(r.source)+'</span>'+esc(r.cat||'')+(r.steep?' · Demlenme '+r.steep+' gün':'')+'</p>'
    +'<table><tr><th>#</th><th>Aroma</th><th>%</th></tr>'+r.flavors.map((f,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(f.name)+'</td><td>'+fmt(f.pct)+'</td></tr>').join('')+'<tr><td></td><td><b>Toplam</b></td><td><b>'+fmt(t)+'</b></td></tr></table>'
    +(r.notes?'<p style="white-space:pre-wrap">'+esc(r.notes)+'</p>':'')
    +'<div class="row"><button class="p" onclick="A.toCalc(\''+esc(id)+'\')">🧪 Hesapla</button><button onclick="A.fav(\''+esc(id)+'\')">'+(r.fav?'★ Favoriden çıkar':'☆ Favori')+'</button></div>'
@@ -235,7 +238,7 @@ function saveRec(id){
   const fl=[...document.querySelectorAll('#e-fl .fl')].map(r=>({name:r.children[0].value.trim(),pct:num(r.children[1].value)})).filter(f=>f.name&&f.pct>0);
   if(fl.some(f=>f.pct<0||f.pct>100)){toast('Aroma yüzdeleri %0–100 aralığında olmalı');return;}
   if(fl.reduce((a,f)=>a+f.pct,0)>100){toast('Toplam aroma oranı %100 değerini aşamaz');return;}
-  const o={name:name,source:$('#e-src').value,steep:Math.max(0,Math.round(num($('#e-steep').value))||0),cat:$('#e-cat').value.trim(),url:$('#e-url').value.trim(),notes:$('#e-notes').value,flavors:fl};
+  const o={name:name,source:$('#e-src').value,steep:Math.max(0,Math.round(num($('#e-steep').value))||0),cat:$('#e-cat').value.trim(),url:$('#e-url').value.trim(),notes:$('#e-notes').value,flavors:fl,visualKey:window.EVYAPVisuals.matchRecipe({flavors:fl}).key};
   if(id){const r=recipes.find(x=>x.id===id);if(!r){toast('Reçete kaydı bulunamadı');return;}Object.assign(r,o);}else{o.id=uid();o.fav=false;recipes.push(o);}
   S.set('recipes',recipes);closeSheet();renderColl();toast('Kaydedildi');
 }
@@ -259,8 +262,8 @@ function openFromSite(json){
 function renderSteep(){
   const items=steep.map(s=>{const rd=new Date(pdate(s.start).getTime());rd.setDate(rd.getDate()+num(s.days));return {s:s,rd:rd,left:Math.round((rd-today())/864e5)};}).sort((a,b)=>a.rd-b.rd);
   $('#p-steep').innerHTML=screenHeader('EVYAP LİKİT • SÜREÇ TAKİBİ','Demlenme Takibi','Şişelerini ve hedef sürelerini takip et','img/bg_card_steeping.jpg')+'<div class="row"><button class="p" onclick="A.steepEdit()">＋ Yeni şişe</button></div>'
-   +(items.length?items.map(x=>{const s=x.s,ready=x.left<=0;
-     return '<div class="rc" onclick="A.steepEdit(\''+esc(s.id)+'\')"><div class="t">#'+esc(s.no)+' '+esc(s.recipe)+' <span class="'+(ready?'ok':'bad')+'" style="float:right">'+(ready?'HAZIR ✅':x.left+' gün kaldı')+'</span></div><div class="m">'+esc(s.vgpg||'')+' · '+fmt(s.ml,0)+' ml · Başlangıç '+esc(s.start)+' → '+dstr(x.rd)+' ('+esc(s.days)+' gün)</div>'+(s.note?'<div class="m">'+esc(s.note)+'</div>':'')+'</div>';}).join(''):'<p class="mu">Henüz şişe yok.</p>');
+   +(items.length?items.map(x=>{const s=x.s,ready=x.left<=0,elapsed=Math.max(0,Math.min(num(s.days),num(s.days)-x.left)),progress=num(s.days)?Math.round(elapsed/num(s.days)*100):100,recipe=recipes.find(r=>r.name===s.recipe),art=window.EVYAPVisuals.matchRecipe(recipe||{flavors:[]}).image;
+     return '<article class="rc record-card steep-card" style="--record-art:url(\''+art+'\')" onclick="A.steepEdit(\''+esc(s.id)+'\')"><div class="record-top"><span class="record-index">ŞİŞE #'+esc(s.no)+'</span><span class="record-status '+(ready?'ready':'aging')+'">'+(ready?'HAZIR':'KALAN '+x.left+' GÜN')+'</span></div><div class="t">'+esc(s.recipe)+'</div><div class="m">'+esc(s.vgpg||'')+' · '+fmt(s.ml,0)+' ml · '+fmt(s.days,0)+' gün</div><div class="steep-progress"><i style="width:'+progress+'%"></i></div><div class="record-foot"><span>Başlangıç '+esc(s.start)+' · Hedef '+dstr(x.rd)+'</span><b>'+progress+'%</b></div>'+(s.note?'<div class="m record-note">'+esc(s.note)+'</div>':'')+'</article>';}).join(''):'<p class="mu">Henüz şişe yok.</p>');
 }
 function steepSheet(id,pre){
   const s=id?steep.find(x=>x.id===id):null;
@@ -285,8 +288,8 @@ function steepSave(id){
 function renderStock(){
   const val=stock.reduce((a,s)=>a+(s.vol>0?s.left*unitCost(s):0),0);
   $('#p-stock').innerHTML=screenHeader('EVYAP LİKİT • ENVANTER','Maliyet & Stok','Aroma ve bazlarını tek yerden yönet','img/bg_card_stock.jpg')+'<div class="row"><button class="p" onclick="A.stockEdit()">＋ Malzeme ekle</button></div><div class="card stock-summary"><span class="mu">Kalan stok değeri</span><h3>'+fmt(val)+' TL</h3><small class="mu">'+stock.length+' kayıtlı malzeme</small></div>'
-   +(stock.length?stock.map(s=>{const low=s.vol>0&&s.left/s.vol<0.2;
-     return '<div class="rc" onclick="A.stockEdit(\''+esc(s.id)+'\')"><div class="t">'+esc(s.name)+' <span class="'+(low?'bad':'ok')+'" style="float:right">'+fmt(s.left,0)+' ml</span></div><div class="m"><span class="b">'+esc(s.type)+'</span>'+fmt(s.price)+' TL / '+fmt(s.vol,0)+' ml · '+fmt(unitCost(s),3)+' TL/ml'+(s.note?' · '+esc(s.note):'')+'</div></div>';}).join(''):'<p class="mu">Malzeme yok.</p>')
+   +(stock.length?stock.map(s=>{const low=s.vol>0&&s.left/s.vol<0.2,percent=s.vol>0?Math.max(0,Math.min(100,s.left/s.vol*100)):0,art=window.EVYAPVisuals.matchRecipe({flavors:[{name:s.name,pct:1}]}).image;
+     return '<article class="rc record-card stock-card '+(low?'stock-low':'')+'" style="--record-art:url(\''+art+'\')" onclick="A.stockEdit(\''+esc(s.id)+'\')"><div class="record-top"><span class="b">'+esc(s.type)+'</span><span class="record-amount '+(low?'low':'')+'">'+fmt(s.left,0)+' ml</span></div><div class="t">'+esc(s.name)+'</div><div class="stock-progress"><i style="width:'+percent+'%"></i></div><div class="record-foot"><span>'+fmt(s.price)+' TL / '+fmt(s.vol,0)+' ml · '+fmt(unitCost(s),3)+' TL/ml</span><b>'+Math.round(percent)+'%</b></div>'+(s.note?'<div class="m record-note">'+esc(s.note)+'</div>':'')+'</article>';}).join(''):'<p class="mu">Malzeme yok.</p>')
    +'<h3 style="margin-top:16px">Yedek</h3><div class="row"><button onclick="A.backup()">📋 Yedeği kopyala</button><button onclick="A.restore()">♻️ Yedekten geri yükle</button></div><p class="mu">Uygulamayı silersen veriler gider. Yedeği bir yere (Notlar, Keep) yapıştırıp sakla.</p>';
 }
 function stockSheet(id){
@@ -393,3 +396,4 @@ window.A={
 };
 renderHome();
 })();
+
