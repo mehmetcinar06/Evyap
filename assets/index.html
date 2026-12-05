@@ -359,6 +359,54 @@ body{background:linear-gradient(180deg,#050403e8,#050403d9),url("img/gold_wave.j
 
 .weight-gauge{position:relative;width:min(76vw,300px);aspect-ratio:1;margin:2px auto 20px}.weight-gauge svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}.weight-gauge circle{fill:none;stroke-width:10}.weight-gauge .gauge-track{stroke:#4a3921}.weight-gauge .gauge-value{stroke:url(#goldGauge);stroke:#f6b83f;stroke-linecap:round;filter:drop-shadow(0 0 7px #ffb52e66)}.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.gauge-center .weight-number{font-size:clamp(36px,10vw,54px)!important;margin:2px 0!important}.gauge-percent{font-size:12px;color:#79d7aa;margin-top:3px}
 
+
+/* EVYAP visual pass: separate photographic compositions and four-step calculator */
+.screen-head{position:relative!important;isolation:isolate!important;display:flex!important;align-items:center!important;min-height:142px!important;overflow:hidden!important;padding:19px 17px!important;background:linear-gradient(110deg,#080604 0%,#100a04 62%,#080604 100%)!important;border:1px solid #a8782e!important;border-radius:22px!important;box-shadow:0 12px 30px #000b,inset 0 1px 0 #ffe5a51c!important}
+.screen-head:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#080604 0%,#080604f2 38%,#080604a8 65%,#08060418 100%)!important;pointer-events:none}
+.screen-head .head-copy{position:relative;z-index:2;width:69%;min-width:0}
+.screen-head .head-copy h2{font-size:clamp(22px,6vw,28px)!important;line-height:1.12!important;margin:7px 0 5px!important;max-width:100%!important}
+.screen-head .head-copy p{font-size:13px!important;line-height:1.35!important;max-width:95%!important;margin:0!important}
+.screen-head .head-art{position:absolute!important;z-index:1;right:0!important;top:0!important;width:48%!important;height:100%!important;object-fit:cover!important;object-position:76% center!important;opacity:.92!important;mix-blend-mode:screen!important;mask-image:linear-gradient(90deg,transparent 0%,#000 34%)!important;pointer-events:none!important}
+.home-hero{height:clamp(150px,23vh,188px)!important;position:relative!important;overflow:hidden!important;background:#080503 url("img/bg_main_header.jpg") center 50%/cover no-repeat!important;border:1px solid #b78332!important;border-radius:22px!important}
+.home-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050403e8 0%,#050403a8 34%,#05040312 78%),linear-gradient(0deg,#05040370,transparent 55%)!important;pointer-events:none}
+.home-hero-caption{z-index:2!important;left:16px!important;bottom:15px!important;background:#080604b8!important;border:1px solid #b8893d55!important;border-radius:9px!important;padding:7px 10px!important;font-size:10px!important;letter-spacing:2.4px!important}
+.home-card{background-color:#090704!important;background-size:cover!important;background-position:center!important;border:1px solid #9b6d2b!important}
+.home-card-calculator{background-image:linear-gradient(90deg,#080604ed 0%,#080604b8 56%,#08060418 100%),url("img/bg_card_calculator.jpg")!important;background-position:center,right center!important}
+.home-card-collection{background-image:linear-gradient(90deg,#080604ed 0%,#080604b8 56%,#08060418 100%),url("img/bg_card_collection.jpg")!important;background-position:center,right center!important}
+.home-card-steeping{background-image:linear-gradient(90deg,#080604ed 0%,#080604b8 56%,#08060418 100%),url("img/bg_card_steeping.jpg")!important;background-position:center,right center!important}
+.home-card-stock{background-image:linear-gradient(90deg,#080604ed 0%,#080604b8 56%,#08060418 100%),url("img/bg_card_stock.jpg")!important;background-position:center,right center!important}
+.home-card:after{content:none!important}
+.home-card .home-icon{position:relative;z-index:2;background:linear-gradient(145deg,#3a260d,#100c07)!important}
+.home-card b,.home-card small{z-index:2!important;text-shadow:0 2px 8px #000!important}
+.calc-steps{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;margin:15px 0 17px!important}
+.calc-step{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px 3px 10px;border:1px solid #76501f;border-radius:15px;background:linear-gradient(145deg,#1c150c,#090806);color:#c9b99a;font-size:11px}
+.calc-step b{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;border:1px solid #866027;color:#e7c27b;font-size:13px}
+.calc-step.current{border-color:#e9b34c;color:#ffe4a8;box-shadow:0 0 17px #ffb52e1d,inset 0 0 15px #ffb52e10}
+.calc-step.current b,.calc-step.done b{background:linear-gradient(130deg,#ffe6a5,#efa51d);border-color:#ffd16a;color:#241605}
+.calc-step.done{color:#e9c77f}
+.calc-panel{padding:19px!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(38,25,10,.97),rgba(9,8,6,.98) 72%)!important}
+.panel-kicker{font-size:10px;letter-spacing:3px;font-weight:800;color:#dca94a;margin-bottom:10px}
+.calc-panel h3{font-size:22px!important;margin:0 0 7px!important;color:#ffe0a0!important}
+.calc-panel>.mu{line-height:1.5;margin:0 0 18px!important}
+.input-unit{position:relative;display:flex;align-items:center}
+.input-unit input{width:100%;padding-right:60px!important;font-size:18px!important;height:54px!important}
+.input-unit small{position:absolute;right:13px;color:#d6ad5a;font-size:12px;pointer-events:none}
+.calc-panel .f>span{display:block;margin-bottom:7px;color:#cbbda4;font-size:12px}
+.calc-panel .range{margin-top:10px!important}
+.calc-panel details{margin-top:12px;padding-top:12px;border-top:1px solid #67491f}
+.distribution{display:grid;grid-template-columns: minmax(120px,.85fr) minmax(0,1.15fr);align-items:center;gap:14px;margin:18px 0}
+.donut{width:min(38vw,165px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 28px #f3a51d1c;position:relative}
+.donut:before{content:"";position:absolute;inset:13px;border-radius:50%;background:radial-gradient(circle,#1b1309,#090806 75%);border:1px solid #9c6d2a66}
+.donut>div{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
+.donut b{font-size:25px;color:#ffd16d}.donut small{font-size:10px;color:#bcae96}
+.distribution-legend{display:flex;flex-direction:column;gap:11px;min-width:0}
+.distribution-legend>div{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:11px}
+.distribution-legend i{width:8px;height:8px;border-radius:50%}.distribution-legend span{overflow:hidden;text-overflow:ellipsis;color:#d6c7ac}.distribution-legend b{color:#ffe0a0;white-space:nowrap;font-size:11px}
+.success-note{padding:11px;border:1px solid #548d6d66;border-radius:12px;color:#8dd6ad;background:#15332355;font-size:12px}
+.mix-table{margin-top:14px}.mix-line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #60451f;font-size:12px}.mix-line span{display:flex;align-items:center;gap:8px;min-width:0}.mix-line span i{display:grid;place-items:center;flex:0 0 24px;height:24px;border:1px solid #a8782e;border-radius:50%;font-style:normal;color:#ffd06c}.mix-line b{color:#f4d59a;white-space:nowrap}.mix-line strong{color:#80d3a6;white-space:nowrap}.mix-total{display:flex;justify-content:space-between;gap:10px;padding-top:14px;color:#c9b99a;font-size:12px}.mix-total b{color:#ffd06c;font-size:14px}
+.seg button small{font-size:10px;opacity:.72;margin-left:4px}
+@media(max-width:390px){.screen-head{min-height:126px!important;padding:15px 13px!important}.screen-head .head-copy{width:72%}.screen-head .head-art{width:46%!important;object-position:78% center!important}.screen-head .head-copy h2{font-size:22px!important}.distribution{grid-template-columns:1fr;justify-items:center}.distribution-legend{width:100%}.calc-panel{padding:15px!important}.calc-step{font-size:10px}}
+
 </style></head><body>
 <div id="toast"></div>
 <div id="welcome" class="welcome"><div class="welcome-glow"></div><div class="welcome-brand"><img src="ui/brand-mark.svg" alt=""><div class="welcome-name">EVYAP <b>LİKİT</b></div></div><p class="welcome-tagline">Daha iyi karışımlar,<br><strong>daha büyük keyif...</strong></p><div class="welcome-wave"></div><button class="welcome-start" onclick="A.enter()">BAŞLA <span>›</span></button><div class="welcome-footer"><span>✦</span> EVYAP LİKİT <i></i> PREMIUM EXPERIENCE</div></div>
