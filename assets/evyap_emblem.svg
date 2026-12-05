@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b4"/><stop offset=".48" stop-color="#f6b632"/><stop offset="1" stop-color="#9b5908"/></linearGradient></defs>
+<path d="M256 24 445 132v248L256 488 67 380V132Z" fill="#050505" stroke="url(#gold)" stroke-width="8"/>
+<path d="M256 55 414 146v220l-158 91L98 366V146Z" fill="none" stroke="#8c6427" stroke-width="2"/>
+<path d="M218 166h76v28h-76zM226 194v40l-29 43v99q0 22 22 22h74q22 0 22-22v-99l-29-43v-40" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linejoin="round"/>
+<path d="M256 245c-13 20-24 33-24 49a24 24 0 0 0 48 0c0-16-11-29-24-49Z" fill="url(#gold)"/>
+<text x="256" y="438" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" letter-spacing="5" fill="#e9c77d">EVYAP</text>
+<text x="256" y="465" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" letter-spacing="7" fill="#c79a42">LİKİT</text></svg>
