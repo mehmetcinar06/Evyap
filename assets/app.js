@@ -84,14 +84,18 @@ function calc(c){
   return {rows,tot,cum,cost,miss,warns,flPct,T};
 }
 function readCfg(){
-  ['ml','vg','nic','bnic','bvg','dvg','dpg','dfl'].forEach(k=>{const e=$('#c-'+k);if(e){cfg[k]=e.value;const range=e.parentNode.querySelector('.range');if(range)range.value=e.value;}});
+  ['ml','vg','nic','bnic','bvg','dvg','dpg','dfl'].forEach(k=>{const e=$('#c-'+k);if(e){cfg[k]=e.value;const field=e.closest?e.closest('.f'):e.parentNode;const range=field?field.querySelector('.range'):null;if(range)range.value=e.value;}});
   const flBox=$('#c-fl');if(flBox)cfg.flavors=[...flBox.querySelectorAll('.fl')].map(r=>({name:r.children[0].value,pct:r.children[1].value}));
   S.set('cfg',cfg);
 }
 function flRows(){
   return cfg.flavors.map((f,i)=>'<div class="fl"><input value="'+esc(f.name)+'" placeholder="Aroma adı" oninput="A.cin()"><input inputmode="decimal" value="'+esc(f.pct)+'" placeholder="%" oninput="A.cin()"><button class="d" onclick="A.delFl('+i+')">×</button></div>').join('');
 }
-let calcMode='volume',calcStep=0,weighIndex=0,weighActual=[];
+let calcMode='volume',calcStep=0;
+let weighIndex=Math.max(0,Number(cfg.weighIndex)||0);
+let weighActual=Array.isArray(cfg.weighActual)?cfg.weighActual.slice():[];
+function saveWeighState(){cfg.weighIndex=weighIndex;cfg.weighActual=weighActual.slice();S.set('cfg',cfg);}
+function updateFlavorSummary(){const e=$('#c-flsum');if(e){const total=cfg.flavors.reduce((a,f)=>a+num(f.pct),0);e.textContent='Toplam aroma: %'+fmt(total,1)+' · '+cfg.flavors.filter(f=>String(f.name||'').trim()).length+' aroma';}}
 function renderCalc(){
   const opts='<option value="">— Manuel —</option>'+recipes.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>'<option value="'+esc(r.id)+'"'+(r.id===cfg.rid?' selected':'')+'>'+esc(r.name)+'</option>').join('');
   const inp=(k,l,min,max,unit)=>'<div class="f"><span>'+l+'</span><div class="input-unit"><input id="c-'+k+'" inputmode="decimal" value="'+esc(cfg[k])+'" oninput="A.cin()">'+(unit?'<small>'+unit+'</small>':'')+'</div>'+(min!=null?'<input class="range" type="range" min="'+min+'" max="'+max+'" step="0.1" value="'+esc(cfg[k])+'" oninput="A.slide(\''+k+'\',this.value)">':'')+'</div>';
@@ -116,6 +120,7 @@ function renderCalc(){
   }
   $('#p-calc').innerHTML=screenHeader('EVYAP LİKİT • PRECISION MIX','Karışım stüdyosu','Her adımda kontrollü, hassas karışım.','img/bg_header_bottle.jpg')+tabs+steps+body
     +'<div class="row step-actions">'+(calcStep>0?'<button onclick="A.step(-1)">Geri</button>':'<button onclick="A.go(\'home\')">Ana sayfa</button>')+(calcStep<3?'<button class="p" onclick="A.step(1)">Devam et →</button>':'<button class="p" onclick="A.mode(\'weight\')">Tartıma geç →</button>')+'</div>';
+  if(calcStep===1)updateFlavorSummary();
   if(calcStep===3)renderRes();
 }
 function renderRes(){
@@ -321,7 +326,7 @@ function renderHome(){
 function showPage(n){
   ['home','calc','coll','steep','stock'].forEach(p=>{const e=$('#p-'+p);if(e)e.classList.toggle('hidden',p!==n);});
   const nav=$('#bottom-nav');
-  if(nav){nav.classList.remove('hidden');nav.style.setProperty('display','grid','important');nav.style.setProperty('position','fixed','important');nav.style.setProperty('z-index','40','important');nav.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===n));}
+  if(nav){nav.classList.remove('hidden');nav.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===n));}
   closeSheet();window.scrollTo(0,0);
   if(n==='home')renderHome();else if(n==='calc')renderCalc();else if(n==='coll')renderColl();else if(n==='steep')renderSteep();else if(n==='stock')renderStock();
 }
@@ -344,15 +349,15 @@ window.A={
     calcStep=next;renderCalc();
   },
   mode:function(m){readCfg();calcMode=m;renderCalc();},
-  slide:function(k,v){const e=$('#c-'+k);if(e)e.value=v;readCfg();renderRes();},
-  weigh:function(v){weighActual[weighIndex]=Math.max(0,num(v));renderCalc();},
-  tare:function(){weighActual[weighIndex]=0;renderCalc();},
-  weighStep:function(d){const r=calc(cfg),rows=r.rows.filter(x=>x.g>0.0001);if(d>0){const target=rows[weighIndex];if(target&&num(weighActual[weighIndex])<target.g)toast('Hedef gram tamamlanmadan sonraki malzemeye geçiyorsunuz.');weighIndex=Math.min(rows.length,weighIndex+1);if(weighIndex>=rows.length)toast('Tartım adımları tamamlandı.');}else weighIndex=Math.max(0,weighIndex-1);renderCalc();},
+  slide:function(k,v){const e=$('#c-'+k);if(e)e.value=v;readCfg();updateFlavorSummary();renderRes();},
+  weigh:function(v){weighActual[weighIndex]=Math.max(0,num(v));saveWeighState();renderCalc();},
+  tare:function(){weighActual[weighIndex]=0;saveWeighState();renderCalc();},
+  weighStep:function(d){const r=calc(cfg),rows=r.rows.filter(x=>x.g>0.0001);if(d>0){const target=rows[weighIndex];if(target&&num(weighActual[weighIndex])<target.g)toast('Hedef gram tamamlanmadan sonraki malzemeye geçiyorsunuz.');weighIndex=Math.min(rows.length,weighIndex+1);if(weighIndex>=rows.length)toast('Tartım adımları tamamlandı.');}else weighIndex=Math.max(0,weighIndex-1);saveWeighState();renderCalc();},
   back:function(){if(!$('#modal').classList.contains('hidden')){closeSheet();return true;}return false;},
-  cin:function(){readCfg();renderRes();},
-  pick:function(id){const r=recipes.find(x=>x.id===id);if(r){loadToCfg(r);}else{cfg.rid='';S.set('cfg',cfg);}weighIndex=0;weighActual=[];renderCalc();},
-  addFl:function(){readCfg();cfg.flavors.push({name:'',pct:''});$('#c-fl').innerHTML=flRows();},
-  delFl:function(i){readCfg();cfg.flavors.splice(i,1);S.set('cfg',cfg);$('#c-fl').innerHTML=flRows();renderRes();},
+  cin:function(){readCfg();updateFlavorSummary();renderRes();},
+  pick:function(id){const r=recipes.find(x=>x.id===id);if(r){loadToCfg(r);}else{cfg.rid='';S.set('cfg',cfg);}weighIndex=0;weighActual=[];saveWeighState();renderCalc();},
+  addFl:function(){readCfg();cfg.flavors.push({name:'',pct:''});$('#c-fl').innerHTML=flRows();updateFlavorSummary();},
+  delFl:function(i){readCfg();cfg.flavors.splice(i,1);S.set('cfg',cfg);$('#c-fl').innerHTML=flRows();updateFlavorSummary();renderRes();},
   toSteep:function(){readCfg();const r=recipes.find(x=>x.id===cfg.rid);steepSheet(null,{no:pad(steep.length+1),recipe:r?r.name:'Özel karışım',vgpg:num(cfg.vg)+'/'+(100-num(cfg.vg))+' - '+num(cfg.nic)+'mg',ml:num(cfg.ml),start:dstr(today()),days:r&&r.steep?r.steep:14,note:''});},
   deduct:function(){readCfg();const r=calc(cfg);const needed=r.rows.filter(x=>x.ml>0.0001);
     if(r.warns.length){toast('Önce hesaplama uyarılarını düzeltin');return;}
