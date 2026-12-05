@@ -213,6 +213,15 @@ td small{display:block;color:#c0b39c;font-size:11px;}
 .sheet-toolbar{position:sticky;top:-16px;z-index:5;display:flex;align-items:center;margin:-16px -14px 12px;padding:11px 14px 8px;background:linear-gradient(180deg,#21170d 72%,rgba(33,23,13,.88));backdrop-filter:blur(8px);}
 .sheet-back{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 11px;border:1px solid #8b662d;border-radius:99px;background:rgba(17,12,7,.88);color:#f4d28f;font-size:12px;font-weight:700;}
 .sheet-back span{font-size:22px;font-weight:400;line-height:14px;}
+.calc-cost{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:13px 0;padding:13px;border:1px solid #795821;border-radius:14px;background:linear-gradient(120deg,rgba(50,34,14,.9),rgba(13,10,7,.96));}
+.calc-cost>div{display:flex;flex-direction:column;gap:3px;}
+.calc-cost small{color:#bdad91;font-size:11px;}
+.calc-cost b{color:#ffe0a0;font-size:18px;font-variant-numeric:tabular-nums;}
+.calc-cost>span{color:#bdae92;font-size:12px;text-align:right;}
+.calc-cost.incomplete{align-items:flex-start;border-color:#87601f;background:linear-gradient(120deg,#382913,#15100a);}
+.calc-cost.incomplete b{color:#ffd16c;font-size:14px;}
+.calc-cost.incomplete>span{max-width:48%;color:#d7c49e;}
+.import-review-note{font-size:12px;}
 
 /* Calculator studio: keep the guided steps visible and the first step focused. */
 .calc-page .screen-head{min-height:124px;margin-bottom:10px;padding:15px 16px;}
