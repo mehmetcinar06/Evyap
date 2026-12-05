@@ -38,11 +38,44 @@ private const val EXTRACT_JS = """
   try {
     var sel = String(window.getSelection ? window.getSelection().toString() : '');
     var useSel = sel.trim().length > 20;
-    var txt = useSel ? sel : (document.body ? document.body.innerText : '');
+    var structured = [];
+    function cellText(cell) {
+      var input = cell.querySelector ? cell.querySelector('input') : null;
+      return String((input && input.value) || cell.innerText || cell.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+    if (!useSel) {
+      Array.prototype.some.call(document.querySelectorAll('table'), function(table) {
+        var rows = Array.prototype.slice.call(table.querySelectorAll('tr'));
+        var headerIndex = -1, ingredientIndex = -1, percentIndex = -1;
+        rows.some(function(row, index) {
+          var cells = Array.prototype.slice.call(row.querySelectorAll('th,td'));
+          var labels = cells.map(cellText);
+          var i = labels.findIndex(function(label) { return /^(ingredient|flavor|flavour|aroma)$/i.test(label); });
+          var p = labels.findIndex(function(label) { return /^(%|percent|percentage|flavou?r\s*%)$/i.test(label); });
+          if (i >= 0 && p >= 0) { headerIndex = index; ingredientIndex = i; percentIndex = p; return true; }
+          return false;
+        });
+        if (headerIndex < 0) return false;
+        rows.slice(headerIndex + 1).forEach(function(row) {
+          var cells = Array.prototype.slice.call(row.querySelectorAll('th,td'));
+          if (cells.length <= Math.max(ingredientIndex, percentIndex)) return;
+          var name = cellText(cells[ingredientIndex]);
+          if (!name || /^(nicotine(?: juice)?|pg\b|vg\b|water\/vodka|total base|totals?|strength|flavou?r total)$/i.test(name)) return;
+          var match = cellText(cells[percentIndex]).match(/\d+(?:[.,]\d+)?/);
+          var pct = match ? parseFloat(match[0].replace(',', '.')) : 0;
+          if (pct > 0 && pct <= 40) structured.push({name:name, pct:pct});
+        });
+        return structured.length > 0;
+      });
+    }
+    var bodyText = document.body ? document.body.innerText : '';
+    var txt = useSel ? sel : bodyText;
+    var flavorText = useSel ? sel : (structured.length ? structured.map(function(f) { return f.name + ' ' + f.pct + '%'; }).join('\n') : bodyText);
     if (txt.length > 30000) txt = txt.substring(0, 30000);
+    if (flavorText.length > 8000) flavorText = flavorText.substring(0, 8000);
     var h = document.querySelector('h1');
     var title = (h && h.innerText && h.innerText.trim()) || document.title;
-    return JSON.stringify({url: location.href, host: location.hostname, title: title, text: txt, fromSel: useSel});
+    return JSON.stringify({url: location.href, host: location.hostname, title: title, text: txt, flavorText: flavorText, flavors: structured, fromStructured: !useSel && structured.length > 0, fromSel: useSel});
   } catch (e) {
     return JSON.stringify({url: location.href, host: location.hostname, title: document.title, text: '', fromSel: false});
   }
@@ -410,3 +443,4 @@ class MainActivity : Activity() {
         }
     }
 }
+

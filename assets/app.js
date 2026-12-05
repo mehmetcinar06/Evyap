@@ -152,7 +152,8 @@ function renderCalc(){
 function renderRes(){
   const box=$('#c-res'); if(!box)return;
   const r=calc(cfg);
-  box.innerHTML='<div class="panel-kicker">04 / KARIŞIMA HAZIR</div><h3>Karışım tablon</h3><p class="mu">Malzemeleri aşağıdaki sırayla ekle.</p><div class="mix-table">'+r.rows.map((x,i)=>'<div class="mix-line"><span><i>'+(i+1)+'</i>'+esc(x.name)+'</span><b>'+fmt(x.ml)+' ml</b><strong>'+fmt(x.g)+' g</strong></div>').join('')+'</div><div class="mix-total"><span>Toplam hedef</span><b>'+fmt(r.tot)+' ml · '+fmt(r.cum)+' g</b></div>'+(r.warns.length?'<div class="warn">'+r.warns.map(esc).join('<br>')+'</div>':'');
+  const cost=r.miss?'<div class="calc-cost incomplete"><div><small>Tahmini parti maliyeti</small><b>Eksik fiyat bilgisi</b></div><span>'+r.miss+' malzeme için stok eşleşmesi veya alış fiyatı eksik.</span></div>':'<div class="calc-cost"><div><small>Tahmini parti maliyeti</small><b>'+fmt(r.cost)+' TL</b></div><span>'+fmt(r.tot>0?r.cost/r.tot:0,2)+' TL / ml</span></div>';
+  box.innerHTML='<div class="panel-kicker">04 / KARIŞIMA HAZIR</div><h3>Karışım tablon</h3><p class="mu">Malzemeleri aşağıdaki sırayla ekle.</p><div class="mix-table">'+r.rows.map((x,i)=>'<div class="mix-line"><span><i>'+(i+1)+'</i>'+esc(x.name)+'</span><b>'+fmt(x.ml)+' ml</b><strong>'+fmt(x.g)+' g</strong></div>').join('')+'</div><div class="mix-total"><span>Toplam hedef</span><b>'+fmt(r.tot)+' ml · '+fmt(r.cum)+' g</b></div>'+cost+(r.warns.length?'<div class="warn">'+r.warns.map(esc).join('<br>')+'</div>':'');
 }
 function renderWeightScreen(tabs){
   const r=calc(cfg), rows=r.rows.filter(x=>x.g>0.0001);
@@ -183,21 +184,29 @@ function renderWeightScreen(tabs){
 const BAD=/^(vg|pg|nic|nicotine|nikotin|total|toplam|steep|max|min|ratio|flavor total|flavors|rating|votes|average|avg|temp|base|vg\/pg)\b/i;
 function parseRecipe(text){
   const out={flavors:[],vg:null,pg:null,steep:null},seen={};
-  String(text||'').split(/\r?\n/).forEach(raw=>{
+  const lines=String(text||'').replace(/\u00a0/g,' ').split(/\r?\n/);
+  const ingredientHeading=/^(?:ingredients?|ingredient list|aromas?|aroma list|flavou?rs?|flavou?ring(?:s)?|bileşenler|malzemeler)\s*:?[\s]*$/i;
+  const sectionEnd=/^(?:totals?|total base|notes?|comments?|reviews?|ratings?|discussion|user comments?|recipe notes|yorumlar?|kullanıcı yorumları|değerlendirmeler|tartışma|notlar|açıklama)\b/i;
+  const heading=lines.findIndex(line=>ingredientHeading.test(line.trim()));
+  let sourceLines=heading>=0?lines.slice(heading+1):lines;
+  const end=sourceLines.findIndex(line=>sectionEnd.test(line.trim()));
+  if(end>=0)sourceLines=sourceLines.slice(0,end);
+  sourceLines.forEach(raw=>{
     const l=raw.replace(/\u00a0/g,' ').trim();
-    if(l.length<4||l.length>140)return;
+    if(l.length<4||l.length>140||sectionEnd.test(l))return;
     let m,name,pct;
     if((m=l.match(/^[•*\-–—·\s]*([A-Za-z(][^%\t]*?)[\s:\-–—|\t]*[([]?\s*(\d{1,2}(?:[.,]\d{1,3})?)\s*%\s*[)\]]?/))){name=m[1];pct=num(m[2]);}
     else if((m=l.match(/^[•*\-–—·\s]*(\d{1,2}(?:[.,]\d{1,3})?)\s*%[\s:\-–—|\t]*([A-Za-z(].*)$/))){name=m[2];pct=num(m[1]);}
     else return;
     name=name.replace(/^[\s:\-–—|•*·]+|[\s:\-–—|•*·(]+$/g,'').trim();
-    if(name.length<3||name.length>70||BAD.test(name)||pct<=0||pct>40)return;
+    if(name.length<3||name.length>70||BAD.test(name)||/^(?:i\b|we\b|my\b|our\b|you\b|your\b|also\b|added\b|add(?:ed|ing)?\b|try\b|can add\b|for me\b|ben\b|bence\b|ben de\b|ekledim\b|ekleyin\b|yorum\b)/i.test(name)||/[.!?]/.test(name)||pct<=0||pct>40)return;
     const k=name.toLowerCase();if(seen[k])return;seen[k]=1;
     out.flavors.push({name:name,pct:pct});
   });
-  let m=text.match(/(\d{2,3})\s*%?\s*vg\s*[\/,\-]?\s*(\d{1,3})\s*%?\s*pg/i)||text.match(/vg\s*\/\s*pg[^\d]{0,12}(\d{2,3})\s*\/\s*(\d{1,3})/i);
+  const safeText=String(text||'').split(/\n\s*(?:comments?|reviews?|user comments?|yorumlar?|kullanıcı yorumları|değerlendirmeler)\s*\n/i)[0];
+  let m=safeText.match(/(\d{2,3})\s*%?\s*vg\s*[\/,\-]?\s*(\d{1,3})\s*%?\s*pg/i)||safeText.match(/vg\s*\/\s*pg[^\d]{0,12}(\d{2,3})\s*\/\s*(\d{1,3})/i);
   if(m&&+m[1]+ +m[2]===100){out.vg=+m[1];out.pg=+m[2];}
-  m=text.match(/(?:steep\w*|demlen\w*)[^\d\n]{0,25}(\d{1,3})\s*(?:day|gün)/i)||text.match(/(\d{1,3})\s*(?:day|days|gün)\s*(?:steep|demlen)/i);
+  m=safeText.match(/(?:steep\w*|demlen\w*)[^\d\n]{0,25}(\d{1,3})\s*(?:day|gün)/i)||safeText.match(/(\d{1,3})\s*(?:day|days|gün)\s*(?:steep|demlen)/i);
   if(m)out.steep=+m[1];
   return out;
 }
@@ -247,6 +256,7 @@ function editRecipe(id,pre){
   const d=r||pre||{name:'',source:'Manuel',url:'',cat:'',steep:14,notes:'',flavors:[],raw:''};
   const opts=SRC.map(s=>'<option'+(s===d.source?' selected':'')+'>'+s+'</option>').join('');
   openSheet('<h2>'+(r?'Reçeteyi düzenle':(pre?'Siteden kaydet':'Yeni reçete'))+'</h2>'
+   +(d.importHint?'<div class="'+(d.importVerified?'success-note':'warn import-review-note')+'">'+esc(d.importHint)+'</div>':'')
    +'<div class="f"><span>Reçete adı</span><input id="e-name" value="'+esc(d.name)+'"></div>'
    +'<div class="grid2"><div class="f"><span>Kaynak</span><select id="e-src">'+opts+'</select></div><div class="f"><span>Demlenme (gün)</span><input id="e-steep" inputmode="numeric" value="'+esc(d.steep||'')+'"></div></div>'
    +'<div class="f"><span>Kategori / profil</span><input id="e-cat" value="'+esc(d.cat||'')+'"></div>'
@@ -279,8 +289,12 @@ function openFromSite(json){
   let p;try{p=JSON.parse(json);}catch(e){toast('Sayfa okunamadı');return;}
   showPage('coll');
   const parsed=parseRecipe(p.text||'');
+  const structured=Array.isArray(p.flavors)?p.flavors.map(f=>({name:String(f.name||'').trim(),pct:num(f.pct)})).filter(f=>f.name&&f.pct>0&&f.pct<=40):[];
+  if(!p.fromSel&&p.fromStructured&&structured.length)parsed.flavors=structured;
   const title=String(p.title||'').split(/\s[|\-–—]\s/)[0].trim();
-  editRecipe(null,{name:title,source:srcFromHost(p.host),url:p.url||'',cat:'',steep:parsed.steep||14,notes:parsed.vg?'Siteden VG/PG: '+parsed.vg+'/'+parsed.pg:'',flavors:parsed.flavors,raw:String(p.text||'').substring(0,8000)});
+  const raw=p.flavorText||p.text||'';
+  const importHint=p.fromStructured&&structured.length?'Tarif tablosundan '+structured.length+' aroma alındı. Kaydetmeden önce listeyi kontrol et.':(p.fromSel?'Seçili metinden '+parsed.flavors.length+' aroma bulundu. Listeyi kontrol et.':'Sayfa metninden '+parsed.flavors.length+' aroma bulundu. Yorumlardan gelen öneriler ayıklandı; listeyi kontrol et.');
+  editRecipe(null,{name:title,source:srcFromHost(p.host),url:p.url||'',cat:'',steep:parsed.steep||14,notes:parsed.vg?'Siteden VG/PG: '+parsed.vg+'/'+parsed.pg:'',flavors:parsed.flavors,raw:String(raw).substring(0,8000),importHint:importHint,importVerified:!!(p.fromStructured&&structured.length)});
   toast(parsed.flavors.length?parsed.flavors.length+' aroma bulundu — kontrol edin':'Aroma bulunamadı; metni seçip tekrar deneyin veya elle girin');
 }
 
