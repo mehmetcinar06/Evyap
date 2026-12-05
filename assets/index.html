@@ -367,3 +367,60 @@ button.p,.chip.on,.seg button.active{background:linear-gradient(110deg,#ffe6a6,#
 <script src="seed.js"></script>
 <script src="app.js"></script>
 </body></html>
+
+
+/* EVYAP VISUAL ASSET PASS — use the uploaded image pack deliberately */
+.screen-head{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  min-height:126px!important;padding:18px 16px 17px!important;
+  background-image:linear-gradient(90deg,rgba(7,5,3,.98) 0%,rgba(7,5,3,.88) 43%,rgba(7,5,3,.22) 100%),url("img/bg_module_header.jpg")!important;
+  background-size:cover!important;background-position:center 44%!important;background-repeat:no-repeat!important;
+}
+.screen-head:after{content:none!important;display:none!important}
+.screen-head .eyebrow,.screen-head h2,.screen-head p{position:relative;z-index:1}
+.screen-head h2{max-width:72%!important}
+.screen-head p{max-width:70%!important}
+/* Home hero: dedicated panoramic banner, not the generic atmosphere texture. */
+.home-hero{
+  background-image:linear-gradient(90deg,rgba(4,3,2,.75),rgba(4,3,2,.08) 76%),url("img/bg_main_header.jpg")!important;
+  background-size:cover!important;background-position:center 48%!important;
+}
+/* Use the four matching category photos on the four quick-access cards. */
+.home-grid>.home-card:nth-child(1){
+  background-image:linear-gradient(180deg,rgba(7,5,3,.32),rgba(7,5,3,.92) 82%),url("img/bg_card_calculator.jpg")!important;
+  background-size:cover!important;background-position:center 43%!important;
+}
+.home-grid>.home-card:nth-child(2){
+  background-image:linear-gradient(180deg,rgba(7,5,3,.28),rgba(7,5,3,.94) 84%),url("img/bg_card_collection.jpg")!important;
+  background-size:cover!important;background-position:center 42%!important;
+}
+.home-grid>.home-card:nth-child(3){
+  background-image:linear-gradient(180deg,rgba(7,5,3,.22),rgba(7,5,3,.94) 84%),url("img/bg_card_steeping.jpg")!important;
+  background-size:cover!important;background-position:center 48%!important;
+}
+.home-grid>.home-card:nth-child(4){
+  background-image:linear-gradient(180deg,rgba(7,5,3,.24),rgba(7,5,3,.94) 84%),url("img/bg_card_stock.jpg")!important;
+  background-size:cover!important;background-position:center 45%!important;
+}
+.home-card{background-repeat:no-repeat!important;border-color:#a87932!important}
+.home-card:after{z-index:0!important}
+.home-card .home-icon,.home-card b,.home-card small{position:relative;z-index:2!important}
+.home-icon{background:rgba(10,7,3,.72)!important;backdrop-filter:blur(5px)}
+/* Small bottle portrait in the welcome area under the hero banner. */
+.home-brand{position:relative;min-height:90px;padding-right:94px!important}
+.home-brand:after{
+  content:"";position:absolute;right:0;top:-4px;width:88px;height:88px;border-radius:15px;
+  background:linear-gradient(180deg,transparent,rgba(5,4,2,.15)),url("img/bottle_hero.jpg") center 42%/cover no-repeat;
+  border:1px solid rgba(204,148,54,.5);box-shadow:0 0 20px rgba(223,151,35,.18);
+  mask-image:linear-gradient(180deg,#000 60%,transparent 100%);
+}
+/* Gold ribbon from the supplied pack anchors the lower background without covering content. */
+body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:105px;z-index:0;pointer-events:none;
+  background:url("img/gold_wave.jpg") center bottom/100% 100% no-repeat;opacity:.18}
+#bottom-nav{z-index:9999!important}
+@media(max-width:380px){.screen-head{min-height:118px!important}.screen-head h2{max-width:75%!important}.home-brand{padding-right:82px!important}.home-brand:after{width:76px;height:76px}}
+
+/* Subtle image texture for the list panels in their matching modules. */
+#p-coll .rc{background-image:linear-gradient(90deg,rgba(9,7,4,.97),rgba(9,7,4,.89)),url("img/bg_card_collection.jpg")!important;background-size:cover!important;background-position:center!important}
+#p-steep .card{background-image:linear-gradient(90deg,rgba(9,7,4,.96),rgba(9,7,4,.84)),url("img/bg_card_steeping.jpg")!important;background-size:cover!important;background-position:center!important}
+#p-stock .card{background-image:linear-gradient(90deg,rgba(9,7,4,.97),rgba(9,7,4,.86)),url("img/bg_card_stock.jpg")!important;background-size:cover!important;background-position:center!important}
