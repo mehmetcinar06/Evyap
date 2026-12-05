@@ -37,7 +37,11 @@ function findStock(key,name){
   if(key==='fl'){const n=String(name).toLowerCase().trim();return stock.find(s=>s.name.toLowerCase().trim()===n)||null;}
   return stock.find(s=>kindOf(s.type)===key)||null;
 }
-function canMake(r){return r.flavors.length>0&&r.flavors.every(f=>{const s=findStock('fl',f.name);return s&&s.left>0;});}
+function canMake(r){
+  if(!r||!Array.isArray(r.flavors)||!r.flavors.length)return false;
+  const test=calc(Object.assign({},cfg,{rid:r.id,flavors:r.flavors}));
+  return test.rows.filter(x=>x.ml>0.0001).every(x=>x.stock&&num(x.stock.left)>=x.ml-0.0001);
+}
 
 /* ---------- visual header ---------- */
 function screenHeader(kicker,title,subtitle,art){
@@ -51,7 +55,7 @@ function screenHeader(kicker,title,subtitle,art){
 function calc(c){
   const T=num(c.ml),vg=num(c.vg)/100,pg=1-vg,nic=num(c.nic),bnic=num(c.bnic),bvg=num(c.bvg)/100,bpg=1-bvg;
   const dvg=num(c.dvg),dpg=num(c.dpg),dfl=num(c.dfl);
-  const fl=c.flavors.filter(f=>(f.name||'').trim()||num(f.pct)>0).map(f=>({name:(f.name||'').trim()||'(adsız)',pct:num(f.pct)}));
+  const fl=(Array.isArray(c.flavors)?c.flavors:[]).filter(f=>(f.name||'').trim()||num(f.pct)>0).map(f=>({name:(f.name||'').trim()||'(adsız)',pct:num(f.pct)}));
   const flPct=fl.reduce((a,f)=>a+f.pct,0),flMl=T*flPct/100;
   const nbMl=bnic>0?T*nic/bnic:0;
   const vgRaw=T*vg-nbMl*bvg,pgRaw=T*pg-nbMl*bpg-flMl;
@@ -65,14 +69,21 @@ function calc(c){
   rows.forEach(r=>{cum+=r.g;r.cum=cum;r.stock=findStock(r.key,r.name);
     if(r.ml>0){if(r.stock&&r.stock.price>0)cost+=r.ml*unitCost(r.stock);else miss++;}});
   const tot=rows.reduce((a,r)=>a+r.ml,0),warns=[];
-  if(bnic>0&&bnic<nic)warns.push('Nbase nikotini hedeften düşük: bu nikotin mümkün değil.');
-  if(vgRaw<0)warns.push('VG hedefi, Nbase\'in VG\'sinden düşük kalıyor. VG oranını artırın veya nikotini düşürün.');
-  if(pgRaw<0)warns.push('PG hedefi Nbase + aroma PG\'sini karşılamıyor (sek PG 0). VG oranını düşürün.');
+  if(T<=0)warns.push('Hedef hacim sıfırdan büyük olmalı.');
+  if(nic<0||nic>100)warns.push('Hedef nikotin değeri geçersiz.');
+  if(nic>0&&bnic<=0)warns.push('Nikotin hedefi var ancak Nbase nikotin değeri sıfır. Nbase değerini girin.');
+  else if(bnic>0&&bnic<nic)warns.push('Nbase nikotini hedeften düşük: bu nikotin seviyesi bu bazla elde edilemez.');
+  if(vg<0||vg>1||bvg<0||bvg>1)warns.push('VG oranları %0–100 aralığında olmalı.');
+  if(fl.some(f=>f.pct<0||f.pct>100))warns.push('Her aroma yüzdesi %0–100 aralığında olmalı.');
+  if(flPct>100)warns.push('Toplam aroma oranı %100 değerini aşamaz.');
+  if(dvg<=0||dpg<=0||dfl<=0)warns.push('Gram hesabı için yoğunluk değerleri sıfırdan büyük olmalı.');
+  if(vgRaw< -0.0001)warns.push('VG hedefi, Nbase’in VG katkısından düşük kalıyor. VG oranını artırın veya nikotini düşürün.');
+  if(pgRaw< -0.0001)warns.push('PG hedefi Nbase + aroma PG katkısını karşılamıyor. VG oranını düşürün veya aroma oranını kontrol edin.');
   if(T>0&&Math.abs(tot-T)>0.05)warns.push('Toplam hacim '+fmt(tot)+' ml, hedefle ('+fmt(T)+' ml) uyuşmuyor.');
   return {rows,tot,cum,cost,miss,warns,flPct,T};
 }
 function readCfg(){
-  ['ml','vg','nic','bnic','bvg','dvg','dpg','dfl'].forEach(k=>{const e=$('#c-'+k);if(e){cfg[k]=e.value;const range=e.parentNode.parentNode.querySelector('.range');if(range)range.value=e.value;}});
+  ['ml','vg','nic','bnic','bvg','dvg','dpg','dfl'].forEach(k=>{const e=$('#c-'+k);if(e){cfg[k]=e.value;const range=e.parentNode.querySelector('.range');if(range)range.value=e.value;}});
   const flBox=$('#c-fl');if(flBox)cfg.flavors=[...flBox.querySelectorAll('.fl')].map(r=>({name:r.children[0].value,pct:r.children[1].value}));
   S.set('cfg',cfg);
 }
@@ -86,7 +97,7 @@ function renderCalc(){
   const tabs='<div class="seg"><button class="'+(calcMode==='volume'?'active':'')+'" onclick="A.mode(\'volume\')">◉ Hacim <small>ml</small></button><button class="'+(calcMode==='weight'?'active':'')+'" onclick="A.mode(\'weight\')">◎ Terazi <small>gram</small></button></div>';
   if(calcMode==='weight'){renderWeightScreen(tabs);return;}
   const names=['Hedef','Aromalar','Dağılım','Karışım'];
-  const steps='<div class="calc-steps">'+names.map((n,i)=>'<button type="button" class="calc-step '+(calcStep===i?'current':calcStep>i?'done':'')+'" onclick="A.gotoStep('+i+')" aria-label="'+(i+1)+'. adım: '+n+'"><b>'+(i+1)+'</b><span>'+n+'</span></button>').join('')+'</div>';
+  const steps='<div class="calc-steps">'+names.map((n,i)=>'<div class="calc-step '+(calcStep===i?'current':calcStep>i?'done':'')+'"><b>'+(i+1)+'</b><span>'+n+'</span></div>').join('')+'</div>';
   let body='';
   if(calcStep===0){
     body='<div class="card calc-panel"><div class="panel-kicker">01 / HEDEFİ TANIMLA</div><h3>Karışım hedefin</h3><p class="mu">Önce miktarı, nikotin seviyesini ve baz oranını belirle.</p><div class="f"><span>Reçete seçimi</span><select id="c-rid" onchange="A.pick(this.value)">'+opts+'</select></div>'
@@ -113,6 +124,10 @@ function renderRes(){
 }
 function renderWeightScreen(tabs){
   const r=calc(cfg), rows=r.rows.filter(x=>x.g>0.0001);
+  if(r.warns.length){
+    $('#p-calc').innerHTML=screenHeader('EVYAP LİKİT • SCALE MODE','Tartım öncesi kontrol','Önce hesaplama uyarılarını düzelt.','img/bg_header_bottle.jpg')+tabs+'<div class="card"><div class="warn">'+r.warns.map(esc).join('<br>')+'</div><button class="p" onclick="A.mode(&quot;volume&quot;)">Hesaplamaya dön</button></div>';
+    return;
+  }
   if(!rows.length){$('#p-calc').innerHTML='<h2>Hesaplayıcı</h2>'+tabs+'<div class="card">Önce Hacim sekmesinde karışım değerlerini girin.</div><button class="p" onclick="A.mode(\'volume\')">Hacim ayarlarına dön</button>';return;}
   if(weighIndex>=rows.length){
     $('#p-calc').innerHTML=screenHeader('EVYAP LİKİT • SCALE MODE','Tartım tamamlandı','Tüm malzeme adımlarını tamamladınız.','img/bg_header_bottle.jpg')+tabs+'<div class="card"><h3>Karışım özeti</h3>'+rows.map(v=>'<div class="weigh-row complete"><span>✓ '+esc(v.name)+'</span><b>'+fmt(v.g)+' g</b></div>').join('')+'<div class="weigh-row"><b>Toplam</b><b>'+fmt(r.cum)+' g</b></div></div><button class="p" onclick="A.mode(\'volume\')">Hacim moduna dön</button>';
@@ -162,7 +177,7 @@ function srcFromHost(h){h=String(h||'').toLowerCase();
 const SRC=['ELR','ATF','Reddit','DIYorDIE','Manuel','Diğer'];
 let F={q:'',src:'all'};
 function renderColl(){
-  $('#p-coll').innerHTML=screenHeader('EVYAP LİKİT • TARİF ARŞİVİ','Koleksiyonum <span class="mu" id="k-cnt"></span>','Favori karışımlarını keşfet ve yönet','img/bg_card_collection.jpg')+'<div class="row"><input id="k-q" placeholder="Ara (ad, aroma, kategori)…" value="'+esc(F.q)+'" oninput="A.q(this.value)"><button class="p" style="flex:0 0 auto" onclick="A.edit()">+ Yeni</button></div><div class="chips" id="k-chips"></div><div id="k-list"></div>';
+  $('#p-coll').innerHTML=screenHeader('EVYAP LİKİT • TARİF ARŞİVİ','Koleksiyonum <span class="mu" id="k-cnt"></span>','Favori karışımlarını keşfet ve yönet','img/bg_card_collection.jpg')+'<div class="row"><input id="k-q" placeholder="Ara (ad, aroma, kategori)…" value="'+esc(F.q)+'" oninput="A.q(this.value)"><button class="p" style="flex:0 0 auto" onclick="A.edit()">+ Yeni</button><button style="flex:0 0 auto" onclick="A.sites()">Siteler</button></div><div class="chips" id="k-chips"></div><div id="k-list"></div>';
   renderChips();renderList();
 }
 function renderChips(){
@@ -212,8 +227,10 @@ function esum(){const e=$('#e-sum');if(!e)return;const t=[...document.querySelec
 function saveRec(id){
   const name=$('#e-name').value.trim();if(!name){toast('Reçete adı gerekli');return;}
   const fl=[...document.querySelectorAll('#e-fl .fl')].map(r=>({name:r.children[0].value.trim(),pct:num(r.children[1].value)})).filter(f=>f.name&&f.pct>0);
-  const o={name:name,source:$('#e-src').value,steep:Math.round(num($('#e-steep').value))||0,cat:$('#e-cat').value.trim(),url:$('#e-url').value.trim(),notes:$('#e-notes').value,flavors:fl};
-  if(id){const r=recipes.find(x=>x.id===id);Object.assign(r,o);}else{o.id=uid();o.fav=false;recipes.push(o);}
+  if(fl.some(f=>f.pct<0||f.pct>100)){toast('Aroma yüzdeleri %0–100 aralığında olmalı');return;}
+  if(fl.reduce((a,f)=>a+f.pct,0)>100){toast('Toplam aroma oranı %100 değerini aşamaz');return;}
+  const o={name:name,source:$('#e-src').value,steep:Math.max(0,Math.round(num($('#e-steep').value))||0),cat:$('#e-cat').value.trim(),url:$('#e-url').value.trim(),notes:$('#e-notes').value,flavors:fl};
+  if(id){const r=recipes.find(x=>x.id===id);if(!r){toast('Reçete kaydı bulunamadı');return;}Object.assign(r,o);}else{o.id=uid();o.fav=false;recipes.push(o);}
   S.set('recipes',recipes);closeSheet();renderColl();toast('Kaydedildi');
 }
 function extractIntoEditor(){
@@ -253,7 +270,8 @@ function steepSheet(id,pre){
 function steepSave(id){
   const o={no:$('#s-no').value.trim()||'-',recipe:$('#s-rec').value.trim(),vgpg:$('#s-vgpg').value.trim(),ml:num($('#s-ml').value),start:$('#s-start').value||dstr(today()),days:Math.round(num($('#s-days').value)),note:$('#s-note').value};
   if(!o.recipe){toast('Reçete adı gerekli');return;}
-  if(id){Object.assign(steep.find(x=>x.id===id),o);}else{o.id=uid();steep.push(o);}
+  if(o.ml<=0||o.days<1){toast('Miktar ve hedef gün sıfırdan büyük olmalı');return;}
+  if(id){const old=steep.find(x=>x.id===id);if(!old){toast('Şişe kaydı bulunamadı');return;}Object.assign(old,o);}else{o.id=uid();steep.push(o);}
   S.set('steep',steep);closeSheet();renderSteep();toast('Kaydedildi');
 }
 
@@ -278,7 +296,8 @@ function stockSheet(id){
 function stockSave(id){
   const o={name:$('#t-name').value.trim(),type:$('#t-type').value,vol:num($('#t-vol').value),price:num($('#t-price').value),left:num($('#t-left').value),note:$('#t-note').value};
   if(!o.name){toast('Ad gerekli');return;}
-  if(id){Object.assign(stock.find(x=>x.id===id),o);}else{o.id=uid();stock.push(o);}
+  if(o.vol<=0||o.price<0||o.left<0){toast('Hacim sıfırdan büyük; fiyat ve kalan stok negatif olamaz.');return;}
+  if(id){const old=stock.find(x=>x.id===id);if(!old){toast('Malzeme kaydı bulunamadı');return;}Object.assign(old,o);}else{o.id=uid();stock.push(o);}
   S.set('stock',stock);closeSheet();renderStock();toast('Kaydedildi');
 }
 
@@ -293,6 +312,7 @@ function renderHome(){
    +'<button class="home-card home-card-collection" onclick="A.go(\'coll\')"><span class="home-icon"><img src="icons/ic_collection.svg" alt=""></span><b>Koleksiyon</b><small>Tariflerini keşfet</small></button>'
    +'<button class="home-card home-card-steeping" onclick="A.go(\'steep\')"><span class="home-icon"><img src="icons/ic_steeping.svg" alt=""></span><b>Demlenme takibi</b><small>Süreleri ve durumları izle</small></button>'
    +'<button class="home-card home-card-stock" onclick="A.go(\'stock\')"><span class="home-icon"><img src="icons/ic_stock.svg" alt=""></span><b>Stok yönetimi</b><small>Aroma ve bazlarını yönet</small></button>'
+   +'<button class="home-card home-card-collection" style="grid-column:1/-1;min-height:84px" onclick="A.sites()"><span class="home-icon"><img src="ui/icon-globe.svg" alt=""></span><b>Siteler</b><small>ELR, Reddit, DIYorDIE, ATF — tarifleri bul ve kaydet</small></button>'
    +'</div>'+(low?'<div class="warn">Dikkat: '+low+' stok kalemi azalıyor.</div>':'')
    +'<div class="card home-tip"><b>İpucu</b><p class="mu">Hesaplayıcıda Hacim ve Tartım sekmeleri arasında geçiş yapabilir, gram değerlerini adım adım takip edebilirsin.</p></div>';
 }
@@ -311,8 +331,8 @@ window.A={
   close:closeSheet,yes:function(){const f=askCb;askCb=null;closeSheet();if(f)f();},
   enter:function(){const w=$('#welcome');if(w)w.classList.add('hidden');showPage('home');},
   go:function(n){showPage(n);},
+  sites:function(){if(window.Android&&Android.showSites){Android.showSites();}else{toast('Siteler yalnızca uygulamada açılır');}},
   step:function(d){readCfg();calcStep=Math.max(0,Math.min(3,calcStep+d));renderCalc();},
-  gotoStep:function(n){readCfg();calcStep=Math.max(0,Math.min(3,Number(n)||0));renderCalc();},
   mode:function(m){readCfg();calcMode=m;renderCalc();},
   slide:function(k,v){const e=$('#c-'+k);if(e)e.value=v;readCfg();renderRes();},
   weigh:function(v){weighActual[weighIndex]=Math.max(0,num(v));renderCalc();},
@@ -324,9 +344,12 @@ window.A={
   addFl:function(){readCfg();cfg.flavors.push({name:'',pct:''});$('#c-fl').innerHTML=flRows();},
   delFl:function(i){readCfg();cfg.flavors.splice(i,1);S.set('cfg',cfg);$('#c-fl').innerHTML=flRows();renderRes();},
   toSteep:function(){readCfg();const r=recipes.find(x=>x.id===cfg.rid);steepSheet(null,{no:pad(steep.length+1),recipe:r?r.name:'Özel karışım',vgpg:num(cfg.vg)+'/'+(100-num(cfg.vg))+' - '+num(cfg.nic)+'mg',ml:num(cfg.ml),start:dstr(today()),days:r&&r.steep?r.steep:14,note:''});},
-  deduct:function(){readCfg();const r=calc(cfg);const used=r.rows.filter(x=>x.stock&&x.ml>0);
-    if(!used.length){toast('Stokta eşleşen malzeme yok');return;}
-    ask(used.length+' malzemenin stoğundan düşülsün mü?',function(){used.forEach(x=>{x.stock.left=Math.max(0,x.stock.left-x.ml);});S.set('stock',stock);toast('Stok güncellendi');});},
+  deduct:function(){readCfg();const r=calc(cfg);const needed=r.rows.filter(x=>x.ml>0.0001);
+    if(r.warns.length){toast('Önce hesaplama uyarılarını düzeltin');return;}
+    const missing=needed.filter(x=>!x.stock||num(x.stock.left)<x.ml-0.0001);
+    if(missing.length){toast('Yetersiz veya eşleşmeyen stok: '+missing.map(x=>x.name).join(', '));return;}
+    if(!needed.length){toast('Düşülecek malzeme bulunamadı');return;}
+    ask(needed.length+' malzemenin stoğundan hesaplanan miktarlar düşülsün mü?',function(){needed.forEach(x=>{x.stock.left=Number((num(x.stock.left)-x.ml).toFixed(3));});S.set('stock',stock);renderStock();toast('Stok güncellendi');});},
   saveAsRecipe:function(){readCfg();const r=recipes.find(x=>x.id===cfg.rid);
     showPage('coll');editRecipe(null,{name:r?r.name+' (kopya)':'',source:'Manuel',url:'',cat:r?r.cat:'',steep:r?r.steep:14,notes:'',flavors:cfg.flavors.filter(f=>f.name&&num(f.pct)>0).map(f=>({name:f.name,pct:num(f.pct)}))});},
   q:function(v){F.q=v;renderList();},
@@ -340,9 +363,18 @@ window.A={
   steepDel:function(id){ask('Şişe kaydı silinsin mi?',function(){steep=steep.filter(x=>x.id!==id);S.set('steep',steep);renderSteep();});},
   stockEdit:stockSheet,stockSave:stockSave,
   stockDel:function(id){ask('Malzeme silinsin mi?',function(){stock=stock.filter(x=>x.id!==id);S.set('stock',stock);renderStock();});},
-  backup:function(){const t=JSON.stringify({v:1,recipes:recipes,stock:stock,steep:steep});if(window.Android)Android.copy(t);else if(navigator.clipboard)navigator.clipboard.writeText(t);toast('Yedek panoya kopyalandı');},
+  backup:function(){const t=JSON.stringify({v:2,recipes:recipes,stock:stock,steep:steep,cfg:cfg});if(window.Android){Android.copy(t);toast('Yedek panoya kopyalandı');}else if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>toast('Yedek panoya kopyalandı')).catch(()=>toast('Pano izni verilemedi; yedeği dışa aktaramadım'));}else{toast('Bu ortam panoya kopyalamayı desteklemiyor');}},
   restore:function(){openSheet('<h2>Yedekten geri yükle</h2><p class="mu">Mevcut veriler üzerine yazılır.</p><textarea id="r-txt" placeholder="Yedek metnini yapıştır…"></textarea><div class="row"><button onclick="A.close()">İptal</button><button class="p" onclick="A.doRestore()">Geri yükle</button></div>');},
-  doRestore:function(){try{const o=JSON.parse($('#r-txt').value);if(!Array.isArray(o.recipes))throw 0;recipes=o.recipes;stock=o.stock||[];steep=o.steep||[];saveAll();closeSheet();renderStock();toast('Geri yüklendi');}catch(e){toast('Yedek metni geçersiz');}}
+  doRestore:function(){try{
+    const o=JSON.parse($('#r-txt').value);
+    if(!o||!Array.isArray(o.recipes)||!Array.isArray(o.stock)||!Array.isArray(o.steep))throw new Error('shape');
+    const validRecipes=o.recipes.every(r=>r&&typeof r.name==='string'&&Array.isArray(r.flavors)&&r.flavors.every(f=>f&&typeof f.name==='string'&&Number.isFinite(Number(f.pct))));
+    const validStock=o.stock.every(x=>x&&typeof x.name==='string'&&typeof x.type==='string'&&Number.isFinite(Number(x.left))&&Number(x.left)>=0&&Number.isFinite(Number(x.vol))&&Number(x.vol)>=0&&Number.isFinite(Number(x.price))&&Number(x.price)>=0);
+    const validSteep=o.steep.every(x=>x&&typeof x.recipe==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start)&&Number.isFinite(Number(x.days))&&Number(x.days)>=0&&Number.isFinite(Number(x.ml))&&Number(x.ml)>=0);
+    const validCfg=o.cfg==null||(typeof o.cfg==='object'&&!Array.isArray(o.cfg)&&(!o.cfg.flavors||Array.isArray(o.cfg.flavors)&&o.cfg.flavors.every(f=>f&&typeof f.name==='string'&&Number.isFinite(Number(f.pct)))));
+    if(!validRecipes||!validStock||!validSteep||!validCfg)throw new Error('records');
+    recipes=o.recipes;stock=o.stock;steep=o.steep;if(o.cfg)cfg=Object.assign({},defCfg,o.cfg);saveAll();closeSheet();const active=$('.page:not(.hidden)');const page=active?active.id.replace('p-',''):'home';showPage(page);toast('Yedek geri yüklendi');
+  }catch(e){toast('Yedek geçersiz veya eksik. Mevcut veriler korunuyor.');}}
 };
 renderHome();
 })();
