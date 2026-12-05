@@ -407,6 +407,14 @@ body{background:linear-gradient(180deg,#050403e8,#050403d9),url("img/gold_wave.j
 .seg button small{font-size:10px;opacity:.72;margin-left:4px}
 @media(max-width:390px){.screen-head{min-height:126px!important;padding:15px 13px!important}.screen-head .head-copy{width:72%}.screen-head .head-art{width:46%!important;object-position:78% center!important}.screen-head .head-copy h2{font-size:22px!important}.distribution{grid-template-columns:1fr;justify-items:center}.distribution-legend{width:100%}.calc-panel{padding:15px!important}.calc-step{font-size:10px}}
 
+
+/* EVYAP 51: header artwork must remain fully visible, not be cropped into a narrow box */
+.screen-head{position:relative!important;overflow:hidden!important;isolation:isolate!important;background-color:#090704!important;background-image:linear-gradient(90deg,#080604 0%,#080604ed 38%,#08060485 68%,#08060425 100%)!important}
+.screen-head .head-copy{position:relative!important;z-index:3!important;width:68%!important;max-width:68%!important}
+.screen-head .head-copy h2{max-width:100%!important}
+.screen-head .head-copy p{max-width:100%!important}
+.screen-head .head-art{position:absolute!important;z-index:1!important;right:5px!important;top:4%!important;width:43%!important;height:92%!important;max-width:43%!important;object-fit:contain!important;object-position:right center!important;opacity:.96!important;mix-blend-mode:normal!important;mask-image:linear-gradient(90deg,transparent 0%,#000 22%)!important;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 22%)!important;pointer-events:none!important}
+@media(max-width:390px){.screen-head{min-height:132px!important}.screen-head .head-copy{width:67%!important;max-width:67%!important}.screen-head .head-art{width:43%!important;max-width:43%!important;right:3px!important;object-fit:contain!important;object-position:right center!important}}
 </style></head><body>
 <div id="toast"></div>
 <div id="welcome" class="welcome"><div class="welcome-glow"></div><div class="welcome-brand"><img src="ui/brand-mark.svg" alt=""><div class="welcome-name">EVYAP <b>LİKİT</b></div></div><p class="welcome-tagline">Daha iyi karışımlar,<br><strong>daha büyük keyif...</strong></p><div class="welcome-wave"></div><button class="welcome-start" onclick="A.enter()">BAŞLA <span>›</span></button><div class="welcome-footer"><span>✦</span> EVYAP LİKİT <i></i> PREMIUM EXPERIENCE</div></div>
