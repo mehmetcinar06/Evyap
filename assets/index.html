@@ -344,6 +344,21 @@ body{background:linear-gradient(180deg,#050403e8,#050403d9),url("img/gold_wave.j
 #bottom-nav button.active{background:linear-gradient(145deg,#3b2910,#171006)!important;border:1px solid #e5ad43!important;box-shadow:0 0 18px #ffb52e2b,inset 0 1px 0 #fff4!important}
 @media(max-width:380px){.screen-head{min-height:116px!important;padding:15px 13px!important}.screen-head h2{max-width:76%!important;font-size:23px!important}.screen-head p{max-width:74%!important}.home-hero{height:145px!important}}
 
+
+/* EVYAP-48 visual correction: dedicated image assets and custom navigation icons */
+.screen-head{min-height:124px!important;padding:18px 16px!important;background-color:#080604!important;background-image:linear-gradient(90deg,rgba(5,4,3,.98) 0%,rgba(5,4,3,.88) 42%,rgba(5,4,3,.30) 72%,rgba(5,4,3,.05) 100%),url("img/bg_module_header.jpg")!important;background-size:100% 100%,cover!important;background-position:center,72% 46%!important;background-repeat:no-repeat!important;border:1px solid #9b6d2a!important;box-shadow:0 10px 28px #000b,inset 0 1px 0 #ffe4a51c!important}
+.screen-head:before,.screen-head:after{content:none!important}.screen-head>*{position:relative!important;z-index:1!important}.screen-head h2{max-width:76%!important;font-size:clamp(22px,6vw,27px)!important;line-height:1.14!important}.screen-head p{max-width:72%!important}
+.home-hero{height:clamp(145px,22vh,178px)!important;padding:16px!important;background:#080503 url("img/bg_main_header.jpg") center 48%/cover no-repeat!important;border:1px solid #b47b2c!important;box-shadow:0 12px 34px #000c,0 0 24px #f6ad2b20!important}
+.home-hero:before{content:none!important}.home-hero:after{background:linear-gradient(90deg,#050403d9 0%,#05040370 36%,transparent 76%),linear-gradient(0deg,#050403a0,transparent 58%)!important}.home-hero-caption{background:#080604a8!important;border:1px solid #9d702c66!important}
+.home-card{background-color:#100c07!important;background-size:cover!important;background-position:center!important;isolation:isolate!important}.home-card:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(7,5,3,.94) 0%,rgba(7,5,3,.78) 46%,rgba(7,5,3,.25) 100%);pointer-events:none}
+.home-card:nth-child(1){background-image:url("img/bg_card_calculator.jpg")!important}.home-card:nth-child(2){background-image:url("img/bg_card_collection.jpg")!important}.home-card:nth-child(3){background-image:url("img/bg_card_steeping.jpg")!important}.home-card:nth-child(4){background-image:url("img/bg_card_stock.jpg")!important}
+.home-card b,.home-card small,.home-icon{z-index:1!important}.home-icon{background:linear-gradient(145deg,#3c280e,#100b06)!important}
+#bottom-nav button span.nav-icon{display:grid!important;place-items:center!important;width:27px!important;height:27px!important;font-size:0!important;line-height:1!important;color:transparent!important}#bottom-nav button span.nav-icon img{display:block!important;width:25px!important;height:25px!important;object-fit:contain!important;filter:drop-shadow(0 0 5px #ffbd4b55)!important}#bottom-nav button.active span.nav-icon img{filter:drop-shadow(0 0 7px #ffc65e99)!important}#bottom-nav button small{font-size:9px!important;letter-spacing:.1px!important}
+@media(max-width:390px){.screen-head{min-height:116px!important;padding:15px 13px!important;background-position:center,74% 46%!important}.screen-head h2{max-width:74%!important;font-size:22px!important}.screen-head p{max-width:72%!important;font-size:12px!important}.home-hero{height:140px!important}.home-card{min-height:124px!important}}
+
+
+.weight-gauge{position:relative;width:min(76vw,300px);aspect-ratio:1;margin:2px auto 20px}.weight-gauge svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}.weight-gauge circle{fill:none;stroke-width:10}.weight-gauge .gauge-track{stroke:#4a3921}.weight-gauge .gauge-value{stroke:url(#goldGauge);stroke:#f6b83f;stroke-linecap:round;filter:drop-shadow(0 0 7px #ffb52e66)}.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.gauge-center .weight-number{font-size:clamp(36px,10vw,54px)!important;margin:2px 0!important}.gauge-percent{font-size:12px;color:#79d7aa;margin-top:3px}
+
 </style></head><body>
 <div id="toast"></div>
 <div id="welcome" class="welcome"><div class="welcome-glow"></div><div class="welcome-brand"><img src="ui/brand-mark.svg" alt=""><div class="welcome-name">EVYAP <b>LİKİT</b></div></div><p class="welcome-tagline">Daha iyi karışımlar,<br><strong>daha büyük keyif...</strong></p><div class="welcome-wave"></div><button class="welcome-start" onclick="A.enter()">BAŞLA <span>›</span></button><div class="welcome-footer"><span>✦</span> EVYAP LİKİT <i></i> PREMIUM EXPERIENCE</div></div>
@@ -353,11 +368,11 @@ body{background:linear-gradient(180deg,#050403e8,#050403d9),url("img/gold_wave.j
 <section id="p-steep" class="page hidden"></section>
 <section id="p-stock" class="page hidden"></section>
 <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Ana gezinme">
-<button data-page="home" onclick="showPage('home')"><span>⌂</span><small>Ana sayfa</small></button>
-<button data-page="calc" onclick="showPage('calc')"><span>⚗</span><small>Hesapla</small></button>
-<button data-page="coll" onclick="showPage('coll')"><span>▤</span><small>Tarifler</small></button>
-<button data-page="steep" onclick="showPage('steep')"><span>◷</span><small>Demlenme</small></button>
-<button data-page="stock" onclick="showPage('stock')"><span>▣</span><small>Stok</small></button>
+<button data-page="home" onclick="showPage('home')"><span class="nav-icon"><img src="icons/ic_home.svg" alt=""></span><small>Ana sayfa</small></button>
+<button data-page="calc" onclick="showPage('calc')"><span class="nav-icon"><img src="icons/ic_calculator.svg" alt=""></span><small>Hesapla</small></button>
+<button data-page="coll" onclick="showPage('coll')"><span class="nav-icon"><img src="icons/ic_collection.svg" alt=""></span><small>Tarifler</small></button>
+<button data-page="steep" onclick="showPage('steep')"><span class="nav-icon"><img src="icons/ic_steeping.svg" alt=""></span><small>Demlenme</small></button>
+<button data-page="stock" onclick="showPage('stock')"><span class="nav-icon"><img src="icons/ic_stock.svg" alt=""></span><small>Stok</small></button>
 </nav>
 <div id="modal" class="modal hidden" onclick="if(event.target===this)A.back()"><div class="sheet" id="sheet"></div></div>
 <script src="seed.js"></script>

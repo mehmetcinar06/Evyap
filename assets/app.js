@@ -107,7 +107,7 @@ function renderWeightScreen(tabs){
   let list=rows.map((v,i)=>'<div class="weigh-row '+(i<weighIndex?'complete':i===weighIndex?'selected':'')+'"><span>'+(i<weighIndex?'✓':(i+1))+'. '+esc(v.name)+'</span><b>'+fmt(v.g)+' g</b></div>').join('');
   $('#p-calc').innerHTML='<div class="screen-head"><div class="eyebrow">EVYAP LİKİT</div><h2>Hassas tartım</h2><p class="mu">Malzemeleri sırayla tartın</p></div>'+tabs
     +'<div class="stepbar"><span class="current">ADIM '+(weighIndex+1)+' / '+rows.length+'</span><i></i><span>'+esc(x.name)+'</span></div>'
-    +'<div class="card weight-focus"><div class="mu">HEDEF MİKTAR</div><div class="weight-number">'+fmt(x.g)+' <small>g</small></div><div class="weight-progress"><div style="width:'+pct+'%"></div></div><div class="grid2"><div><span class="mu">Tartılan</span><h3>'+fmt(actual)+' g</h3></div><div><span class="mu">Kalan</span><h3>'+fmt(remain)+' g</h3></div></div>'
+    +'<div class="card weight-focus"><div class="weight-gauge"><svg viewBox="0 0 220 220" role="img" aria-label="Tartım tamamlanma yüzdesi"><circle class="gauge-track" cx="110" cy="110" r="88"></circle><circle class="gauge-value" cx="110" cy="110" r="88" style="stroke-dasharray:553;stroke-dashoffset:'+((553*(1-pct/100)).toFixed(1))+'"></circle></svg><div class="gauge-center"><div class="mu">HEDEF MİKTAR</div><div class="weight-number">'+fmt(x.g)+' <small>g</small></div><div class="gauge-percent">'+Math.round(pct)+'% tamamlandı</div></div></div><div class="grid2"><div><span class="mu">Tartılan</span><h3>'+fmt(actual)+' g</h3></div><div><span class="mu">Kalan</span><h3>'+fmt(remain)+' g</h3></div></div>'
     +'<div class="f"><span>Terazideki değer (g) — dokunup yazın</span><input id="w-actual" inputmode="decimal" type="number" step="0.01" value="'+fmt(actual)+'" onchange="A.weigh(this.value)"></div>'
     +(pct>=85&&pct<100?'<div class="warn">Hedefe yaklaştınız — yavaş ekleyin.</div>':'')
     +'<div class="row"><button onclick="A.tare()">DARA / SIFIRLA</button><button onclick="A.weigh(\'0\')">Değeri temizle</button></div></div>'
@@ -273,10 +273,10 @@ function renderHome(){
   $('#p-home').innerHTML='<div class="home-hero"><div class="home-hero-caption">KARIŞIMINI KEŞFET</div></div><div class="home-brand"><div><div class="eyebrow">EVYAP LİKİT • PREMIUM</div><h2>Hoş geldin</h2><p class="mu">Karışımlarını yönet</p></div></div>'
    +'<div class="stats"><div class="stat"><b>'+count+'</b><span>Tariflerim</span></div><div class="stat"><b>'+active+'</b><span>Demleniyor</span></div><div class="stat"><b>'+stock.length+'</b><span>Stok kalemi</span></div></div>'
    +'<h3 class="section-title">Hızlı erişim</h3><div class="home-grid">'
-   +'<button class="home-card primary-card" onclick="A.go(\'calc\')"><span class="home-icon"><img src="icons/ic_calculator.svg" alt=""></span><b>Hesaplayıcı</b><small>Adım adım karışım oluştur</small></button>'
-   +'<button class="home-card" onclick="A.go(\'coll\')"><span class="home-icon"><img src="icons/ic_collection.svg" alt=""></span><b>Koleksiyon</b><small>Tariflerini keşfet</small></button>'
-   +'<button class="home-card" onclick="A.go(\'steep\')"><span class="home-icon"><img src="icons/ic_steeping.svg" alt=""></span><b>Demlenme takibi</b><small>Süreleri ve durumları izle</small></button>'
-   +'<button class="home-card" onclick="A.go(\'stock\')"><span class="home-icon"><img src="icons/ic_stock.svg" alt=""></span><b>Stok yönetimi</b><small>Aroma ve bazlarını yönet</small></button>'
+   +'<button class="home-card home-card-calculator primary-card" onclick="A.go(\'calc\')"><span class="home-icon"><img src="icons/ic_calculator.svg" alt=""></span><b>Hesaplayıcı</b><small>Adım adım karışım oluştur</small></button>'
+   +'<button class="home-card home-card-collection" onclick="A.go(\'coll\')"><span class="home-icon"><img src="icons/ic_collection.svg" alt=""></span><b>Koleksiyon</b><small>Tariflerini keşfet</small></button>'
+   +'<button class="home-card home-card-steeping" onclick="A.go(\'steep\')"><span class="home-icon"><img src="icons/ic_steeping.svg" alt=""></span><b>Demlenme takibi</b><small>Süreleri ve durumları izle</small></button>'
+   +'<button class="home-card home-card-stock" onclick="A.go(\'stock\')"><span class="home-icon"><img src="icons/ic_stock.svg" alt=""></span><b>Stok yönetimi</b><small>Aroma ve bazlarını yönet</small></button>'
    +'</div>'+(low?'<div class="warn">Dikkat: '+low+' stok kalemi azalıyor.</div>':'')
    +'<div class="card home-tip"><b>İpucu</b><p class="mu">Hesaplayıcıda Hacim ve Tartım sekmeleri arasında geçiş yapabilir, gram değerlerini adım adım takip edebilirsin.</p></div>';
 }
