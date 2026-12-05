@@ -41,8 +41,9 @@ function canMake(r){return r.flavors.length>0&&r.flavors.every(f=>{const s=findS
 
 /* ---------- visual header ---------- */
 function screenHeader(kicker,title,subtitle,art){
-  const src=art||'img/bg_module_header.jpg';
-  return '<div class="screen-head head-art-safe" data-art="'+esc(src)+'"><div class="head-copy"><div class="eyebrow">'+esc(kicker)+'</div><h2>'+title+'</h2><p class="mu">'+subtitle+'</p></div><img class="head-art" src="'+src+'" alt="" aria-hidden="true" loading="eager"></div>';
+  // Every module uses the dedicated wide module banner. Card artwork is reserved
+  // for the four home shortcuts; it must not be stretched into a page header.
+  return '<header class="screen-head"><div class="head-copy"><div class="eyebrow">'+esc(kicker)+'</div><h2>'+title+'</h2><p class="mu">'+subtitle+'</p></div></header>';
 }
 
 /* ---------- calculator ---------- */
