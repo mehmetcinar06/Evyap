@@ -70,6 +70,7 @@ function calc(c){
     if(r.ml>0){if(r.stock&&r.stock.price>0)cost+=r.ml*unitCost(r.stock);else miss++;}});
   const tot=rows.reduce((a,r)=>a+r.ml,0),warns=[];
   if(T<=0)warns.push('Hedef hacim sıfırdan büyük olmalı.');
+  if(T>500)warns.push('Hedef hacim en fazla 500 ml olabilir.');
   if(nic<0||nic>100)warns.push('Hedef nikotin değeri geçersiz.');
   if(nic>0&&bnic<=0)warns.push('Nikotin hedefi var ancak Nbase nikotin değeri sıfır. Nbase değerini girin.');
   else if(bnic>0&&bnic<nic)warns.push('Nbase nikotini hedeften düşük: bu nikotin seviyesi bu bazla elde edilemez.');
@@ -332,7 +333,16 @@ window.A={
   enter:function(){const w=$('#welcome');if(w)w.classList.add('hidden');showPage('home');},
   go:function(n){showPage(n);},
   sites:function(){if(window.Android&&Android.showSites){Android.showSites();}else{toast('Siteler yalnızca uygulamada açılır');}},
-  step:function(d){readCfg();calcStep=Math.max(0,Math.min(3,calcStep+d));renderCalc();},
+  step:function(d){
+    readCfg();
+    const next=Math.max(0,Math.min(3,calcStep+d));
+    if(d>0){
+      const check=calc(cfg);
+      if(check.warns.length){toast('Devam etmeden önce uyarıları düzeltin: '+check.warns[0]);return;}
+      if(next===2&&(!cfg.flavors.length||!cfg.flavors.some(f=>String(f.name||'').trim()&&num(f.pct)>0))){toast('Önce en az bir aroma ekleyin.');return;}
+    }
+    calcStep=next;renderCalc();
+  },
   mode:function(m){readCfg();calcMode=m;renderCalc();},
   slide:function(k,v){const e=$('#c-'+k);if(e)e.value=v;readCfg();renderRes();},
   weigh:function(v){weighActual[weighIndex]=Math.max(0,num(v));renderCalc();},
