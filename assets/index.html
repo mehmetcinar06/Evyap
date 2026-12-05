@@ -311,42 +311,38 @@ button.p,.chip.on,.seg button.active{background:linear-gradient(110deg,#ffe6a6,#
 @media(max-width:380px){.page{padding-left:11px!important;padding-right:11px!important}.home-card{padding:11px!important}.home-icon{width:42px!important;height:42px!important}#bottom-nav{left:6px!important;right:6px!important}.screen-head h2{font-size:24px!important}}
 
 
-/* === EVYAP VISUAL ASSET INTEGRATION === */
-:root{--bg:#050505;--card:#100d09;--tx:#fff1d1;--mu:#b9a98d;--ac:#efad32;--bd:#80551d}
-html,body{background:#050505!important;color:var(--tx)!important}
-body{background:radial-gradient(ellipse at 50% 0%,#281807 0%,#0b0805 48%,#030303 100%) fixed!important}
-.page{padding-bottom:calc(116px + env(safe-area-inset-bottom))!important;background:transparent!important}
-.page:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#050505a8,#050505e8),url("img/bg_module_header.jpg") center top/100% auto no-repeat;opacity:.32}
-.welcome{background:#030303 url("img/bg_splash.jpg") center center/cover no-repeat!important;justify-content:flex-start!important;padding-top:clamp(54px,9vh,90px)!important}
-.welcome:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#03030345 0%,#03030312 35%,#03030338 65%,#030303e8 100%);pointer-events:none}
-.welcome-brand,.welcome-tagline,.welcome-wave,.welcome-start,.welcome-footer{z-index:1}
-.welcome-start{bottom:calc(13% + env(safe-area-inset-bottom))!important}
-.welcome-wave{background:url("img/gold_wave.jpg") center/cover no-repeat!important;border:0!important;opacity:.6}
-#bottom-nav{position:fixed!important;left:9px!important;right:9px!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;z-index:9999!important;background:linear-gradient(180deg,#21170df5,#060504fa)!important;border:1px solid #a87527!important;border-radius:20px!important;box-shadow:0 8px 34px #000e,0 0 20px #d99a3128!important;backdrop-filter:blur(16px)!important}
-#bottom-nav button{color:#c9b48e!important}
-#bottom-nav button.active{background:linear-gradient(145deg,#67430f,#211506)!important;color:#ffe2a0!important}
-.card,.rc,.home-card,.stat{background:linear-gradient(145deg,#261b0eec,#0a0908f5 70%)!important;border:1px solid #8a6027!important;box-shadow:inset 0 1px 0 #ffe4a01a,0 10px 26px #0009!important}
-.home-hero{height:clamp(150px,25vh,205px)!important;position:relative;overflow:hidden;border:1px solid #b47b25!important;border-radius:20px!important;background:#090603 url("img/bg_main_header.jpg") center/cover no-repeat!important;box-shadow:0 10px 30px #000b,0 0 22px #e8a42c22!important}
-.home-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05040366,transparent 70%),linear-gradient(0deg,#050403b8,transparent 58%);pointer-events:none}
-.home-hero-caption{position:absolute;z-index:1;left:14px;bottom:12px;color:#ffe2a0;letter-spacing:2px;text-shadow:0 2px 10px #000}
-.home-icon{width:46px!important;height:46px!important;background:linear-gradient(145deg,#4a310f,#0b0906)!important;border:1px solid #b77e27!important;box-shadow:0 0 18px #ffb52e22!important}
-.home-icon img{width:32px!important;height:32px!important;object-fit:contain!important}
-.screen-head{position:relative;overflow:hidden;padding:18px 15px!important;margin:0 0 14px!important;border:1px solid #8a6027!important;border-radius:18px!important;background:linear-gradient(90deg,#080706eF,#120d07d9),url("img/bg_module_header.jpg") center/cover!important;box-shadow:0 8px 24px #0009!important}
-.screen-head h2{color:#ffe4ac!important;text-shadow:0 2px 12px #000}
-.screen-head .eyebrow{color:#efb747!important;letter-spacing:3px}
-input,select,textarea{background:#100d09!important;border:1px solid #80551d!important;color:#fff0d1!important}
-button.p,.chip.on,.seg button.active{background:linear-gradient(110deg,#ffe6a6,#ffc34c 48%,#e99508)!important;color:#211505!important;border-color:#ffca59!important}
-@media(max-width:380px){.home-hero{height:140px!important}#bottom-nav{left:6px!important;right:6px!important}}
-
-#bottom-nav button span img{width:23px;height:23px;display:block}
-
-/* EVYAP precision calculator redesign — 4-step flow + scale gauge */
-.calc-screen-head{margin:4px 2px 16px}.calc-screen-head h2{font-size:29px;letter-spacing:-1px;margin:5px 0}.calc-screen-head .eyebrow{font-size:9px;letter-spacing:3px;color:#f5bd56}
-.calc-mode{padding:5px;background:#090806;border:1px solid #76501c;border-radius:17px;gap:6px}.calc-mode button{min-height:58px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px}.calc-mode button span{font-size:20px;color:#f7bd53}.calc-mode button small{font-size:10px;opacity:.72}.calc-mode button.active span,.calc-mode button.active small{color:#241605}
-.calc-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:17px 0 14px}.calc-steps button{min-width:0;border:0;background:transparent;padding:5px 1px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#93846d;font-size:10px}.calc-steps button i{width:29px;height:29px;border:1px solid #76501c;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;background:#110d08}.calc-steps button.current{color:#ffdc96}.calc-steps button.current i{background:linear-gradient(140deg,#ffe7ad,#e99a13);color:#211505;border-color:#ffcf67;box-shadow:0 0 17px #f6ae2c44}.calc-steps button.done{color:#79d6a8}.calc-steps button.done i{border-color:#4b9e72;color:#79d6a8}
-.calc-panel{background:linear-gradient(145deg,rgba(34,23,10,.97),rgba(10,9,7,.98) 68%);border:1px solid #8d6225;border-radius:23px;padding:18px 16px;margin:0 0 13px;box-shadow:inset 0 1px 0 #fff2,0 15px 32px #0009,0 0 22px #e99b1710}.panel-kicker{font-size:9px;letter-spacing:2.5px;color:#dba84e;font-weight:800;margin-bottom:8px}.calc-panel h3{font-size:21px;color:#ffe0a0;margin:0 0 6px}.panel-sub{font-size:12px;line-height:1.5;color:#b9aa91;margin:0 0 17px}.calc-field{margin-bottom:13px;min-width:0}.calc-field label,.recipe-select label,.scale-entry label{display:block;color:#c8b99e;font-size:11px;margin:0 0 6px}.field-value{position:relative}.field-value input{height:54px;padding:10px 54px 10px 14px;font-size:19px;font-weight:650;border-radius:14px;background:#0c0a07;border-color:#73501f}.field-value em{position:absolute;right:13px;top:17px;font-style:normal;font-size:11px;color:#d8a64d}.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}.calc-field .range{width:calc(100% - 10px);margin:8px 5px 0;accent-color:#f4ad2d}.recipe-select{margin-bottom:14px}.recipe-select select{height:52px;border-radius:14px;background:#0d0a07}.density-details{border-top:1px solid #50391d;padding-top:12px;margin-top:5px}.density-details summary{font-size:12px;color:#d7ad60;padding:4px 0 10px}.flavor-head{display:grid;grid-template-columns:1fr 70px 34px;gap:6px;color:#a9987c;font-size:10px;padding:0 2px 7px}.calc-panel #c-fl .fl{grid-template-columns:minmax(0,1fr) 70px 34px;gap:6px;margin-bottom:8px}.calc-panel #c-fl .fl input{height:47px;border-radius:11px;background:#0b0907}.calc-panel #c-fl .fl button{border-radius:10px}.flavor-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;flex-wrap:wrap}.flavor-footer b{font-size:11px;color:#e8bd6b}.add-flavor{border:1px dashed #b07a2c;background:#241707;color:#ffdc96;padding:9px 13px}
-.mix-analysis{display:grid;grid-template-columns: minmax(125px, .9fr) 1.1fr;align-items:center;gap:13px;margin:14px 0 16px}.mix-ring-wrap{display:grid;place-items:center}.mix-ring{width:min(38vw,164px);height:min(38vw,164px);border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:0 0 28px #f0a51c18}.mix-ring:before{content:"";position:absolute;inset:13px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#24190c,#080706 75%);box-shadow:inset 0 0 18px #000}.mix-ring-center{z-index:1;display:flex;flex-direction:column;align-items:center}.mix-ring-center b{font-size:24px;color:#ffe0a0;line-height:1.1}.mix-ring-center small{font-size:9px;color:#b9a98d}.mix-legend{display:flex;flex-direction:column;gap:10px}.mix-legend-row{display:grid;grid-template-columns:9px 1fr auto;gap:6px;align-items:center;font-size:11px;color:#d9c8a9}.mix-legend-row i{width:8px;height:8px;border-radius:50%}.mix-legend-row b{font-size:11px;color:#ffe2a2}.mix-legend-row small{grid-column:2/4;color:#9e8c70;font-size:9px;margin-top:-5px}.mix-total{display:flex;justify-content:space-between;border-top:1px solid #49351c;padding:10px 1px;font-size:12px;color:#b8a78b}.mix-total b{color:#f6d18a}.mix-table-title{font-size:12px;color:#e8bd6b;font-weight:800;margin:14px 0 7px}.mix-rows{display:flex;flex-direction:column}.mix-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:center;padding:11px 2px;border-bottom:1px solid #49351c;font-size:12px}.mix-row span{color:#e9d9bd;overflow-wrap:anywhere}.mix-row b{color:#ffd27a;white-space:nowrap}.mix-row small{color:#a89473;white-space:nowrap}.mix-cost{font-size:10px;color:#a99470;margin-top:10px}.final-panel{text-align:center}.final-check{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:linear-gradient(145deg,#ffe6a8,#df9415);color:#241606;font-size:25px;font-weight:900;box-shadow:0 0 22px #f1a51f40}.final-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0;padding:12px 0;border-top:1px solid #50391d;border-bottom:1px solid #50391d}.final-summary div{display:flex;flex-direction:column;gap:5px}.final-summary small{font-size:9px;color:#a99676}.final-summary b{font-size:13px;color:#ffd98c}.final-actions .p{width:100%;min-height:54px;font-size:15px}.wide-quiet{width:100%;background:transparent;border-style:dashed;color:#e5bd70}.calc-step-actions{position:sticky;bottom:calc(91px + env(safe-area-inset-bottom));padding:12px 0 8px;background:linear-gradient(180deg,transparent,#070605 25%);z-index:6}.calc-step-actions button{min-height:48px}.scale-progress{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 3px 12px;font-size:10px;color:#d5a64f;letter-spacing:1px}.scale-progress b{color:#e9d8b7;letter-spacing:0;font-size:12px;text-align:right}.scale-panel{text-align:center;padding-top:17px}.scale-gauge{width:min(70vw,270px);height:min(70vw,270px);margin:0 auto 13px;position:relative}.scale-gauge svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}.gauge-track,.gauge-value{fill:none;stroke-width:9}.gauge-track{stroke:#392b18}.gauge-value{stroke:url(#none);stroke:#f2b33c;stroke-linecap:round;filter:drop-shadow(0 0 6px #f4ae35aa);transition:stroke-dashoffset .25s ease}.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.gauge-center small{font-size:9px;letter-spacing:2px;color:#bca783}.gauge-center strong{font-size:43px;line-height:1.12;color:#ffd06c;text-shadow:0 0 23px #f3a91e55}.gauge-center em{font-size:12px;color:#d4b16e;font-style:normal}.gauge-center span{font-size:10px;color:#86d8aa;margin-top:8px}.scale-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 17px}.scale-stats div{border:1px solid #5c411e;border-radius:13px;padding:10px;background:#0c0a07}.scale-stats small{display:block;font-size:10px;color:#a99574;margin-bottom:5px}.scale-stats b{font-size:17px;color:#ffe0a0}.scale-entry{text-align:left}.scale-entry input{height:57px;font-size:21px;border-radius:14px;background:#090806}.scale-entry p{font-size:10px;color:#9d8d72;margin:6px 0 12px}.scale-actions{position:sticky;bottom:calc(90px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#050403 30%);padding:10px 0;z-index:5}.weigh-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 8px;border-bottom:1px solid #46331b;font-size:11px}.weigh-row span{display:flex;align-items:center;gap:8px}.weigh-row span i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#2a1c0b;color:#e6b75d;font-style:normal}.weigh-row b{color:#f3ce83;white-space:nowrap}.weigh-row.selected{border:1px solid #9a6a25;background:#36240d;border-radius:11px}.weigh-row.complete span i{background:#123c2a;color:#81d7a7}
-@media(max-width:380px){.calc-panel{padding:15px 12px}.mix-analysis{grid-template-columns: minmax(112px,.85fr) 1.15fr;gap:8px}.mix-ring{width:118px;height:118px}.mix-ring:before{inset:10px}.mix-legend{gap:8px}.mix-legend-row{font-size:10px}.calc-steps button{font-size:9px}.field-value input{font-size:17px}.gauge-center strong{font-size:37px}}
+/* EVYAP VISUAL ASSET PASS — dedicated image layers and corrected bottle placement */
+html,body{background:#050403!important}
+body{background:linear-gradient(180deg,#050403e8,#050403d9),url("img/gold_wave.jpg") center bottom/100% auto repeat-y fixed!important}
+.welcome{background:#030201 url("img/bg_splash.jpg") center center/cover no-repeat!important}
+.welcome:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#03020135 0%,#03020108 38%,#03020130 70%,#030201c9 100%);pointer-events:none}
+.welcome-brand,.welcome-tagline,.welcome-start,.welcome-footer{z-index:2!important}
+/* Wide, purpose-made header photo: bottle stays on the right, text stays clear on the left. */
+.screen-head{min-height:124px!important;padding:18px 16px!important;background-color:#090603!important;background-image:linear-gradient(90deg,#070503f5 0%,#090603e9 39%,#09060370 67%,#09060310 100%),url("img/bg_header_bottle.jpg")!important;background-size:cover!important;background-position:center right!important;background-repeat:no-repeat!important;border:1px solid #986b2b!important;box-shadow:0 10px 28px #000b,inset 0 1px 0 #ffe4a51c!important}
+.screen-head:before{content:none!important}
+.screen-head:after{content:""!important;position:absolute!important;inset:0!important;right:0!important;top:0!important;width:100%!important;height:100%!important;background:linear-gradient(90deg,#05040330,transparent 72%)!important;opacity:1!important;mask-image:none!important;pointer-events:none!important;z-index:0!important}
+.screen-head>*{position:relative!important;z-index:1!important}
+.screen-head h2{max-width:72%!important;font-size:clamp(23px,6vw,28px)!important}
+.screen-head p{max-width:70%!important}
+/* Home feature banner uses the same art direction, not a tiny cropped bottle in the corner. */
+.home-hero{height:clamp(150px,24vh,190px)!important;padding:16px!important;display:flex!important;align-items:flex-end!important;background:#080503 url("img/bg_header_bottle.jpg") 68% 48%/cover no-repeat!important;border:1px solid #b47b2c!important;box-shadow:0 12px 34px #000c,0 0 24px #f6ad2b20!important}
+.home-hero:before{content:none!important}
+.home-hero:after{background:linear-gradient(90deg,#050403e8 0%,#0504038c 38%,transparent 78%),linear-gradient(0deg,#0504039c,transparent 55%)!important}
+.home-hero-caption{background:#080604b8!important;border:1px solid #9d702c66!important;letter-spacing:2.5px!important}
+/* Dedicated imagery in quick-access cards; controls and labels remain fully readable. */
+.home-card{position:relative!important;isolation:isolate!important;overflow:hidden!important;background-color:#100b06!important;background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
+.home-card:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#080604ed 0%,#080604b8 58%,#08060430 100%),linear-gradient(0deg,#080604a8,transparent 70%);pointer-events:none}
+.home-card:nth-child(1){background-image:url("img/bg_card_calculator.jpg")!important;background-position:70% center!important}
+.home-card:nth-child(2){background-image:url("img/bg_card_collection.jpg")!important;background-position:72% center!important}
+.home-card:nth-child(3){background-image:url("img/bg_card_steeping.jpg")!important;background-position:75% center!important}
+.home-card:nth-child(4){background-image:url("img/bg_card_stock.jpg")!important;background-position:75% center!important}
+.home-card>*{position:relative;z-index:1}
+.home-icon{width:48px;height:48px;display:grid;place-items:center;border:1px solid #b78332;border-radius:14px;background:#080604b8;box-shadow:0 0 18px #e99a2020}
+.home-icon img{width:27px;height:27px;object-fit:contain;filter:drop-shadow(0 0 5px #ffbd4a88)}
+.card,.rc{backdrop-filter:blur(7px);background:linear-gradient(145deg,#1a120bdc,#090806ee 68%,#171008e8)!important;border-color:#805a27!important}
+#bottom-nav{background:linear-gradient(145deg,#171008f5,#070605f8)!important;border:1px solid #a8782e!important;box-shadow:0 -8px 30px #000b,0 0 20px #f3aa2414!important;backdrop-filter:blur(14px)}
+#bottom-nav button.active{background:linear-gradient(145deg,#3b2910,#171006)!important;border:1px solid #e5ad43!important;box-shadow:0 0 18px #ffb52e2b,inset 0 1px 0 #fff4!important}
+@media(max-width:380px){.screen-head{min-height:116px!important;padding:15px 13px!important}.screen-head h2{max-width:76%!important;font-size:23px!important}.screen-head p{max-width:74%!important}.home-hero{height:145px!important}}
 
 </style></head><body>
 <div id="toast"></div>
@@ -357,70 +353,13 @@ button.p,.chip.on,.seg button.active{background:linear-gradient(110deg,#ffe6a6,#
 <section id="p-steep" class="page hidden"></section>
 <section id="p-stock" class="page hidden"></section>
 <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Ana gezinme">
-<button data-page="home" onclick="showPage('home')"><span><img src="icons/ic_home.svg" alt=""></span><small>Ana sayfa</small></button>
-<button data-page="calc" onclick="showPage('calc')"><span><img src="icons/ic_calculator.svg" alt=""></span><small>Hesapla</small></button>
-<button data-page="coll" onclick="showPage('coll')"><span><img src="icons/ic_collection.svg" alt=""></span><small>Tarifler</small></button>
-<button data-page="steep" onclick="showPage('steep')"><span><img src="icons/ic_steeping.svg" alt=""></span><small>Demlenme</small></button>
-<button data-page="stock" onclick="showPage('stock')"><span><img src="icons/ic_stock.svg" alt=""></span><small>Stok</small></button>
+<button data-page="home" onclick="showPage('home')"><span>⌂</span><small>Ana sayfa</small></button>
+<button data-page="calc" onclick="showPage('calc')"><span>⚗</span><small>Hesapla</small></button>
+<button data-page="coll" onclick="showPage('coll')"><span>▤</span><small>Tarifler</small></button>
+<button data-page="steep" onclick="showPage('steep')"><span>◷</span><small>Demlenme</small></button>
+<button data-page="stock" onclick="showPage('stock')"><span>▣</span><small>Stok</small></button>
 </nav>
 <div id="modal" class="modal hidden" onclick="if(event.target===this)A.back()"><div class="sheet" id="sheet"></div></div>
 <script src="seed.js"></script>
 <script src="app.js"></script>
 </body></html>
-
-
-/* EVYAP VISUAL ASSET PASS — use the uploaded image pack deliberately */
-.screen-head{
-  position:relative!important;isolation:isolate!important;overflow:hidden!important;
-  min-height:126px!important;padding:18px 16px 17px!important;
-  background-image:linear-gradient(90deg,rgba(7,5,3,.98) 0%,rgba(7,5,3,.88) 43%,rgba(7,5,3,.22) 100%),url("img/bg_module_header.jpg")!important;
-  background-size:cover!important;background-position:center 44%!important;background-repeat:no-repeat!important;
-}
-.screen-head:after{content:none!important;display:none!important}
-.screen-head .eyebrow,.screen-head h2,.screen-head p{position:relative;z-index:1}
-.screen-head h2{max-width:72%!important}
-.screen-head p{max-width:70%!important}
-/* Home hero: dedicated panoramic banner, not the generic atmosphere texture. */
-.home-hero{
-  background-image:linear-gradient(90deg,rgba(4,3,2,.75),rgba(4,3,2,.08) 76%),url("img/bg_main_header.jpg")!important;
-  background-size:cover!important;background-position:center 48%!important;
-}
-/* Use the four matching category photos on the four quick-access cards. */
-.home-grid>.home-card:nth-child(1){
-  background-image:linear-gradient(180deg,rgba(7,5,3,.32),rgba(7,5,3,.92) 82%),url("img/bg_card_calculator.jpg")!important;
-  background-size:cover!important;background-position:center 43%!important;
-}
-.home-grid>.home-card:nth-child(2){
-  background-image:linear-gradient(180deg,rgba(7,5,3,.28),rgba(7,5,3,.94) 84%),url("img/bg_card_collection.jpg")!important;
-  background-size:cover!important;background-position:center 42%!important;
-}
-.home-grid>.home-card:nth-child(3){
-  background-image:linear-gradient(180deg,rgba(7,5,3,.22),rgba(7,5,3,.94) 84%),url("img/bg_card_steeping.jpg")!important;
-  background-size:cover!important;background-position:center 48%!important;
-}
-.home-grid>.home-card:nth-child(4){
-  background-image:linear-gradient(180deg,rgba(7,5,3,.24),rgba(7,5,3,.94) 84%),url("img/bg_card_stock.jpg")!important;
-  background-size:cover!important;background-position:center 45%!important;
-}
-.home-card{background-repeat:no-repeat!important;border-color:#a87932!important}
-.home-card:after{z-index:0!important}
-.home-card .home-icon,.home-card b,.home-card small{position:relative;z-index:2!important}
-.home-icon{background:rgba(10,7,3,.72)!important;backdrop-filter:blur(5px)}
-/* Small bottle portrait in the welcome area under the hero banner. */
-.home-brand{position:relative;min-height:90px;padding-right:94px!important}
-.home-brand:after{
-  content:"";position:absolute;right:0;top:-4px;width:88px;height:88px;border-radius:15px;
-  background:linear-gradient(180deg,transparent,rgba(5,4,2,.15)),url("img/bottle_hero.jpg") center 42%/cover no-repeat;
-  border:1px solid rgba(204,148,54,.5);box-shadow:0 0 20px rgba(223,151,35,.18);
-  mask-image:linear-gradient(180deg,#000 60%,transparent 100%);
-}
-/* Gold ribbon from the supplied pack anchors the lower background without covering content. */
-body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:105px;z-index:0;pointer-events:none;
-  background:url("img/gold_wave.jpg") center bottom/100% 100% no-repeat;opacity:.18}
-#bottom-nav{z-index:9999!important}
-@media(max-width:380px){.screen-head{min-height:118px!important}.screen-head h2{max-width:75%!important}.home-brand{padding-right:82px!important}.home-brand:after{width:76px;height:76px}}
-
-/* Subtle image texture for the list panels in their matching modules. */
-#p-coll .rc{background-image:linear-gradient(90deg,rgba(9,7,4,.97),rgba(9,7,4,.89)),url("img/bg_card_collection.jpg")!important;background-size:cover!important;background-position:center!important}
-#p-steep .card{background-image:linear-gradient(90deg,rgba(9,7,4,.96),rgba(9,7,4,.84)),url("img/bg_card_steeping.jpg")!important;background-size:cover!important;background-position:center!important}
-#p-stock .card{background-image:linear-gradient(90deg,rgba(9,7,4,.97),rgba(9,7,4,.86)),url("img/bg_card_stock.jpg")!important;background-size:cover!important;background-position:center!important}
