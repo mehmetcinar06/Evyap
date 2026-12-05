@@ -6,8 +6,10 @@ import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Message
@@ -17,6 +19,9 @@ import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
@@ -129,6 +134,7 @@ class MainActivity : Activity() {
         actions.addView(smallBtn("◀ Geri", false) { if (site.canGoBack()) site.goBack() }, weightParams())
         actions.addView(smallBtn("↻", false) { site.reload() }, weightParams())
         actions.addView(smallBtn("✕ Uygulamaya Dön", false) { hideSites() }, weightParams())
+        actions.addView(smallBtn("🌍", false) { openExternal() }, weightParams())
         actions.addView(
             smallBtn("💾 Reçeteyi Kaydet", true) { saveFromSite() },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2.2f).apply {
@@ -164,6 +170,18 @@ class MainActivity : Activity() {
         CookieManager.getInstance().setAcceptThirdPartyCookies(site, true)
         site.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean = false
+
+            override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                if (request != null && request.isForMainFrame) {
+                    Toast.makeText(this@MainActivity, "Sayfa açılamadı: " + (error?.description ?: ""), Toast.LENGTH_LONG).show()
+                }
+            }
+
+            override fun onReceivedHttpError(view: WebView?, request: WebResourceRequest?, errorResponse: WebResourceResponse?) {
+                if (request != null && request.isForMainFrame && errorResponse != null && errorResponse.statusCode >= 400) {
+                    Toast.makeText(this@MainActivity, "Site HTTP " + errorResponse.statusCode + " hatası verdi", Toast.LENGTH_LONG).show()
+                }
+            }
         }
         site.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
@@ -177,9 +195,10 @@ class MainActivity : Activity() {
                 isUserGesture: Boolean,
                 resultMsg: Message?
             ): Boolean {
-                val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
+                val msg = resultMsg ?: return false
+                val transport = msg.obj as? WebView.WebViewTransport ?: return false
                 transport.webView = view
-                resultMsg.sendToTarget()
+                msg.sendToTarget()
                 return true
             }
         }
@@ -265,6 +284,17 @@ class MainActivity : Activity() {
         buildChips()
         site.loadUrl(lastUrl[name] ?: sites[name] ?: "https://e-liquid-recipes.com/")
         siteStarted = true
+    }
+
+    private fun openExternal() {
+        val u = site.url
+        if (u != null) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)))
+            } catch (e: Exception) {
+                Toast.makeText(this, "Tarayıcı açılamadı", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     fun showSites() {
@@ -368,7 +398,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun openUrl(url: String) {
             runOnUiThread {
-                showSites()
+                this@MainActivity.showSites()
                 siteStarted = true
                 site.loadUrl(url)
             }
@@ -376,7 +406,7 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun showSites() {
-            runOnUiThread { showSites() }
+            runOnUiThread { this@MainActivity.showSites() }
         }
     }
 }
