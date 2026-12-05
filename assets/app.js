@@ -41,9 +41,10 @@ function canMake(r){return r.flavors.length>0&&r.flavors.every(f=>{const s=findS
 
 /* ---------- visual header ---------- */
 function screenHeader(kicker,title,subtitle,art){
-  // Every module uses the dedicated wide module banner. Card artwork is reserved
-  // for the four home shortcuts; it must not be stretched into a page header.
-  return '<header class="screen-head"><div class="head-copy"><div class="eyebrow">'+esc(kicker)+'</div><h2>'+title+'</h2><p class="mu">'+subtitle+'</p></div></header>';
+  // Each module receives its own supplied artwork; use the dedicated module banner
+  // only as a safe fallback when a caller has no specific image.
+  const image=/^img\/[a-z0-9_-]+\.(?:jpg|png)$/i.test(String(art||''))?art:'img/bg_module_header.jpg';
+  return '<header class="screen-head" style="--head-art:url(\''+image+'\')"><div class="head-copy"><div class="eyebrow">'+esc(kicker)+'</div><h2>'+title+'</h2><p class="mu">'+subtitle+'</p></div></header>';
 }
 
 /* ---------- calculator ---------- */
@@ -101,7 +102,7 @@ function renderCalc(){
   } else {
     body='<div class="card calc-panel" id="c-res"></div><div class="row"><button class="p" onclick="A.toSteep()">⏳ Demlenmeye ekle</button><button onclick="A.deduct()">📦 Stoktan düş</button></div><div class="row"><button onclick="A.saveAsRecipe()">💾 Koleksiyona kaydet</button></div>';
   }
-  $('#p-calc').innerHTML=screenHeader('EVYAP LİKİT • PRECISION MIX','Karışım stüdyosu','Her adımda kontrollü, hassas karışım.','img/bg_card_calculator.jpg')+tabs+steps+body
+  $('#p-calc').innerHTML=screenHeader('EVYAP LİKİT • PRECISION MIX','Karışım stüdyosu','Her adımda kontrollü, hassas karışım.','img/bg_header_bottle.jpg')+tabs+steps+body
     +'<div class="row step-actions">'+(calcStep>0?'<button onclick="A.step(-1)">Geri</button>':'<button onclick="A.go(\'home\')">Ana sayfa</button>')+(calcStep<3?'<button class="p" onclick="A.step(1)">Devam et →</button>':'<button class="p" onclick="A.mode(\'weight\')">Tartıma geç →</button>')+'</div>';
   if(calcStep===3)renderRes();
 }
@@ -114,13 +115,13 @@ function renderWeightScreen(tabs){
   const r=calc(cfg), rows=r.rows.filter(x=>x.g>0.0001);
   if(!rows.length){$('#p-calc').innerHTML='<h2>Hesaplayıcı</h2>'+tabs+'<div class="card">Önce Hacim sekmesinde karışım değerlerini girin.</div><button class="p" onclick="A.mode(\'volume\')">Hacim ayarlarına dön</button>';return;}
   if(weighIndex>=rows.length){
-    $('#p-calc').innerHTML=screenHeader('EVYAP LİKİT • SCALE MODE','Tartım tamamlandı','Tüm malzeme adımlarını tamamladınız.','img/bg_card_calculator.jpg')+tabs+'<div class="card"><h3>Karışım özeti</h3>'+rows.map(v=>'<div class="weigh-row complete"><span>✓ '+esc(v.name)+'</span><b>'+fmt(v.g)+' g</b></div>').join('')+'<div class="weigh-row"><b>Toplam</b><b>'+fmt(r.cum)+' g</b></div></div><button class="p" onclick="A.mode(\'volume\')">Hacim moduna dön</button>';
+    $('#p-calc').innerHTML=screenHeader('EVYAP LİKİT • SCALE MODE','Tartım tamamlandı','Tüm malzeme adımlarını tamamladınız.','img/bg_header_bottle.jpg')+tabs+'<div class="card"><h3>Karışım özeti</h3>'+rows.map(v=>'<div class="weigh-row complete"><span>✓ '+esc(v.name)+'</span><b>'+fmt(v.g)+' g</b></div>').join('')+'<div class="weigh-row"><b>Toplam</b><b>'+fmt(r.cum)+' g</b></div></div><button class="p" onclick="A.mode(\'volume\')">Hacim moduna dön</button>';
     return;
   }
   const x=rows[weighIndex], actual=num(weighActual[weighIndex]||0), remain=Math.max(0,x.g-actual), pct=Math.min(100,x.g>0?actual/x.g*100:0);
   const done=weighIndex===rows.length-1&&actual>=x.g;
   let list=rows.map((v,i)=>'<div class="weigh-row '+(i<weighIndex?'complete':i===weighIndex?'selected':'')+'"><span>'+(i<weighIndex?'✓':(i+1))+'. '+esc(v.name)+'</span><b>'+fmt(v.g)+' g</b></div>').join('');
-  $('#p-calc').innerHTML=screenHeader('EVYAP LİKİT • SCALE MODE','Hassas tartım','Malzemeleri doğru sırayla tart.','img/bg_card_calculator.jpg')+tabs
+  $('#p-calc').innerHTML=screenHeader('EVYAP LİKİT • SCALE MODE','Hassas tartım','Malzemeleri doğru sırayla tart.','img/bg_header_bottle.jpg')+tabs
     +'<div class="stepbar"><span class="current">ADIM '+(weighIndex+1)+' / '+rows.length+'</span><i></i><span>'+esc(x.name)+'</span></div>'
     +'<div class="card weight-focus"><div class="weight-gauge"><svg viewBox="0 0 220 220" role="img" aria-label="Tartım tamamlanma yüzdesi"><circle class="gauge-track" cx="110" cy="110" r="88"></circle><circle class="gauge-value" cx="110" cy="110" r="88" style="stroke-dasharray:553;stroke-dashoffset:'+((553*(1-pct/100)).toFixed(1))+'"></circle></svg><div class="gauge-center"><div class="mu">HEDEF MİKTAR</div><div class="weight-number">'+fmt(x.g)+' <small>g</small></div><div class="gauge-percent">'+Math.round(pct)+'% tamamlandı</div></div></div><div class="grid2"><div><span class="mu">Tartılan</span><h3>'+fmt(actual)+' g</h3></div><div><span class="mu">Kalan</span><h3>'+fmt(remain)+' g</h3></div></div>'
     +'<div class="f"><span>Terazideki değer (g) — dokunup yazın</span><input id="w-actual" inputmode="decimal" type="number" step="0.01" value="'+fmt(actual)+'" onchange="A.weigh(this.value)"></div>'
