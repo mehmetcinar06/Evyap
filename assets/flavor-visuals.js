@@ -62,8 +62,9 @@ function matchRecipe(recipe){
   else if(scores.bakery||scores.cream)key='bakery-custard';
   else if(scores.tobacco)key='tobacco-caramel';
 
-  const total=Object.keys(scores).reduce((sum,name)=>sum+scores[name],0);
-  const confidence=key==='unknown'?0:Math.min(1,(scores.tobacco+scores.sweet+scores.berry+scores.citrus+scores.tropical+scores.cream+scores.bakery+scores.coffee+scores.cool)/Math.max(1,total));
+  const recognized=new Set(matched.map(item=>normalize(item.name))).size;
+  const named=flavors.filter(flavor=>normalize(flavor&&flavor.name)).length;
+  const confidence=key==='unknown'?0:Math.min(1,recognized/Math.max(1,named));
   return Object.assign({key:key,confidence:confidence,matched:matched},profiles[key]);
 }
 
